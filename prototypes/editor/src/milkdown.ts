@@ -1,5 +1,5 @@
 import { Crepe } from '@milkdown/crepe'
-import { remarkStringifyOptionsCtx } from '@milkdown/kit/core'
+import { editorViewCtx, remarkStringifyOptionsCtx } from '@milkdown/kit/core'
 import { uploadConfig } from '@milkdown/kit/plugin/upload'
 import { Plugin } from '@milkdown/kit/prose/state'
 import { Decoration } from '@milkdown/kit/prose/view'
@@ -76,7 +76,13 @@ export const createEditor: CreateEditor = async ({ root, upload }) => {
     setMarkdown(markdown) {
       loading = true
       try {
-        crepe.editor.action(replaceAll(markdown, true))
+        crepe.editor.action((ctx) => {
+          replaceAll(markdown, true)(ctx)
+          // 让 Crepe 的 trailing 插件在 loading 窗口内把空尾段落补上，
+          // 否则它会在下一次任意事务（或第一次点击）里才补，被当成用户编辑
+          const view = ctx.get(editorViewCtx)
+          view.dispatch(view.state.tr)
+        })
       } finally {
         loading = false
       }
