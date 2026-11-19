@@ -54,9 +54,11 @@ async function measureLatency(page, name, sample) {
   await page.waitForTimeout(200)
   const latencies = await page.evaluate(() => window.__proto.stopLatency())
   const typedOk = (await page.evaluate(() => window.__proto.markdown())).includes(TYPED)
+  const edits = await page.evaluate(() => window.__proto.edits())
   if (!typedOk || latencies.length !== TYPED.length) {
     throw new Error(`${name} 的输入延迟测量无效（${sample}）：记录到 ${latencies.length}/${TYPED.length} 次按键，输入的文字${typedOk ? '已' : '没有'}进入编辑器`)
   }
+  if (edits === 0) throw new Error(`${name} 输入后没有触发用户编辑回调（${sample}）`)
   return { loadMs, chars, typedOk, keys: latencies.length, median: percentile(latencies, 50), p95: percentile(latencies, 95) }
 }
 
@@ -65,7 +67,11 @@ async function checkRoundtrip(page, samples) {
   for (const sample of samples) {
     const result = await page.evaluate((s) => window.__proto.roundtrip(s), sample)
     await page.waitForTimeout(400)
-    // 载入后没有任何用户操作，这个数必须是 0，否则“打开就会触发保存”
+    // 把光标放进去再动一下，不改内容。有的编辑器要等到这时才补结尾的空段落，这不能算用户编辑
+    await page.locator('#editor .ProseMirror').first().focus()
+    await page.keyboard.press('ArrowDown')
+    await page.waitForTimeout(200)
+    // 载入后只移动过光标，没有改内容，这个数必须是 0，否则“打开就会触发保存”
     const editsAfterLoad = await page.evaluate(() => window.__proto.edits())
     results.push({ sample, ...result, editsAfterLoad })
   }
@@ -200,6 +206,7 @@ for (const name of EDITORS) {
     console.log(`    ${item.sample}`)
     for (const d of item.differences) console.log(`      ${d.path}\n        原文：${d.expected}\n        取回：${d.actual}`)
   }
+  for (const item of selfEdits) console.log(`    ${item.sample}：载入后触发了 ${item.editsAfterLoad} 次编辑`)
   console.log(`2 长文性能：${mark(r.latencyLong.typedOk && r.latencyLong.p95 <= LATENCY_LIMIT_MS)}（p95 不超过 ${LATENCY_LIMIT_MS} ms 算通过）`)
   console.log(`3 代码块：${mark(r.codeBlock.tabIndents && r.codeBlock.pasteKeepsIndent)}（Tab 缩进 ${mark(r.codeBlock.tabIndents)}，粘贴保留缩进 ${mark(r.codeBlock.pasteKeepsIndent)}；切换语言需手动确认）`)
   console.log(`4 图片粘贴：${mark(image.previewShown && image.canTypeWhileUploading && image.replacedWithUrl && image.imageLoaded && image.failureMarked)}（立即预览 ${mark(image.previewShown)}，上传中可继续输入 ${mark(image.canTypeWhileUploading)}，成功后换成正式地址 ${mark(image.replacedWithUrl && image.imageLoaded)}，失败有标记 ${mark(image.failureMarked)}）`)
