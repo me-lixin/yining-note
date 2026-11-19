@@ -79,6 +79,8 @@ prototypes/editor/
 - Test: `prototypes/editor/src/compare.test.ts`
 - Modify: `.gitignore`（仓库根目录）
 
+> **执行记录（2026-11-19）**：任务复查后对 `src/compare.ts` 做了两处修正（提交 `ed02b8e`），下面 Step 5 和 Step 7 的代码是修正前的版本，以仓库里的文件为准。修正内容：比较前把 CRLF 和单独的 CR 统一成 LF；差异说明改为指出不同的字段或第一个不同的子节点，并在不同之处附近截取摘录。测试由 12 个增加到 15 个。因此后面各任务示例输出里“原文 / 取回”两行的具体文字会和实际不同，差异的位置（`root > …`）不变。
+
 **Interfaces:**
 - Consumes: 无
 - Produces:
