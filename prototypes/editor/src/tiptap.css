@@ -1,0 +1,34 @@
+/* Tiptap 不带样式。这里只补到“能公平比较手感”的程度，不追求最终视觉。 */
+.tiptap {
+  outline: none;
+  font-size: 17px;
+  line-height: 1.75;
+  color: #1f1d1a;
+}
+.tiptap > * + * { margin-top: 0.9em; }
+.tiptap h1 { font-size: 1.9em; line-height: 1.3; }
+.tiptap h2 { font-size: 1.45em; line-height: 1.35; }
+.tiptap h3 { font-size: 1.2em; }
+.tiptap code { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 0.88em; }
+.tiptap :not(pre) > code { padding: 0.1em 0.35em; border-radius: 4px; background: #efece4; }
+.tiptap blockquote { margin-left: 0; padding-left: 1em; border-left: 3px solid #d9d4c7; color: #5c574e; }
+.tiptap hr { border: 0; border-top: 1px solid #d9d4c7; margin: 1.6em 0; }
+.tiptap img { max-width: 100%; border-radius: 6px; }
+.tiptap img[src^='blob:'] { opacity: 0.6; }
+.tiptap img[title='上传失败'] { outline: 2px solid #b4412f; opacity: 0.6; }
+.tiptap ul, .tiptap ol { padding-left: 1.4em; }
+.tiptap ul[data-type='taskList'] { list-style: none; padding-left: 0; }
+.tiptap ul[data-type='taskList'] li { display: flex; gap: 0.5em; }
+.tiptap ul[data-type='taskList'] li > div { flex: 1; }
+.tiptap table { border-collapse: collapse; width: 100%; }
+.tiptap th, .tiptap td { border: 1px solid #d9d4c7; padding: 0.35em 0.7em; text-align: left; vertical-align: top; }
+.tiptap th { background: #f3f0e8; }
+
+.tiptap .code-block { border: 1px solid #e3dfd3; border-radius: 8px; background: #f7f5ef; }
+.tiptap .code-block select { margin: 6px 8px 0; font-size: 12px; }
+.tiptap .code-block pre { margin: 0; padding: 8px 14px 12px; overflow-x: auto; line-height: 1.6; tab-size: 4; }
+.tiptap .hljs-comment, .tiptap .hljs-quote { color: #8a8478; }
+.tiptap .hljs-keyword, .tiptap .hljs-selector-tag, .tiptap .hljs-built_in { color: #a23b2a; }
+.tiptap .hljs-string, .tiptap .hljs-attr { color: #3f6b3a; }
+.tiptap .hljs-number, .tiptap .hljs-literal { color: #9a5b12; }
+.tiptap .hljs-title, .tiptap .hljs-section, .tiptap .hljs-type { color: #2c5f8a; }
