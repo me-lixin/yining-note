@@ -1113,6 +1113,13 @@ git commit -m "feat: 编辑器对比原型的测试页面和自动检查脚本"
 - Create: `prototypes/editor/src/entry-milkdown.ts`
 - Create: `prototypes/editor/milkdown.html`
 
+> **执行记录（2026-11-19）**：任务复查后做了两处修正，下面的代码是修正前的版本，以仓库里的文件为准。
+> 1. `src/milkdown.ts`：`setMarkdown` 在 `replaceAll` 之后、仍在 `loading` 窗口内发一次空事务，消化 Crepe trailing 插件补的空尾段落（提交见 `git log`，信息以 `fix: Milkdown 载入时消化` 开头）。
+> 2. 检查脚本增加了结尾是列表/代码块/引用/表格的样本，往返检查在读 `edits()` 前会移动一次光标；延迟测量在输入后确认触发了用户编辑回调（提交 `38b5b39`）。
+> 3. 体积数字仍含运行时关掉的功能（约 80 KB 的 KaTeX），结论里会注明，适配器不为此改成 `CrepeBuilder`。
+>
+> 示例输出里“2 个样本”现为 6 个；长文延迟与载入耗时按新长文样本测，数字会不同。
+
 **Interfaces:**
 - Consumes: `CreateEditor`（`src/adapter.ts`）、`start`（`src/harness.ts`）
 - Produces: `createEditor: CreateEditor`（`src/milkdown.ts`）。上传中的本地预览元素是 `.upload-preview`，失败后带 `.is-failed`，`scripts/check.mjs` 靠这两个类名判断。
