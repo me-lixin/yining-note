@@ -334,7 +334,49 @@ html:not([data-view="menu"]) .v-menu{display:none!important}
 .slash-line{margin:0 0 1.1em}
 .caret{display:inline-block;width:1.5px;height:1.1em;margin-left:1px;vertical-align:-.18em;background:var(--accent);animation:blink 1.1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
-.slash-menu{position:absolute;left:0;top:calc(100% - .6em);z-index:5;width:268px}
+.slash-menu{position:fixed;z-index:16;width:268px;max-height:min(420px,72vh);overflow:auto}
+.pop[hidden]{display:none}
+.pop-empty{padding:14px 10px;font-size:13px;color:var(--text-3)}
+.pop-foot{padding:4px 10px;font-size:12px;color:var(--text-3)}
+.pop-item .i{color:var(--text-2)}
+
+/* 笔记的“更多”菜单 */
+.editor{position:relative}
+.more-menu{position:absolute;top:44px;right:12px;z-index:6;width:208px}
+.icon-btn.is-on,[data-view="history"] #btnHistory{background:var(--sel);color:var(--text)}
+
+/* 图片查看器：背景固定为深色，不随主题变化 */
+.img .ph{cursor:zoom-in}
+.img .ph.is-uploading{cursor:default}
+.viewer{
+  position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:56px 32px 40px;
+  background:rgba(12,12,11,.88);backdrop-filter:blur(6px);cursor:zoom-out;animation:fade-in .16s ease-out;
+}
+.viewer[hidden]{display:none}
+@keyframes fade-in{from{opacity:0}}
+.viewer-fig{width:min(1120px,100%);margin:0;cursor:default;animation:pal-in .2s cubic-bezier(.2,.7,.2,1)}
+.viewer-fig .ph{width:min(100%,calc((100vh - 150px) * 16 / 9));margin:0 auto;border-color:transparent;font-size:13px;box-shadow:0 30px 80px -20px rgba(0,0,0,.7)}
+.viewer-fig figcaption{margin-top:14px;text-align:center;font-size:13px;color:rgba(255,255,255,.72)}
+.viewer-close{position:absolute;top:14px;right:16px;width:36px;height:36px;color:rgba(255,255,255,.85)}
+.viewer-close:hover{background:rgba(255,255,255,.14);color:#fff}
+.viewer-close .i{width:18px;height:18px}
+.viewer-hint{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:12px;color:rgba(255,255,255,.45)}
+.viewer-hint kbd{border-color:rgba(255,255,255,.25);background:transparent;color:rgba(255,255,255,.6)}
+
+/* 通过插入菜单生成的内容 */
+.doc h3{margin:1.8em 0 .6em;font-family:var(--font-title);font-size:1.16em;line-height:1.45;font-weight:var(--title-weight)}
+.doc hr{margin:2em 0;border:0;border-top:1px solid var(--line)}
+.doc ul:not(.task){list-style:disc}
+.doc ul:not(.task),.doc ol{margin:0 0 1.1em;padding-left:1.5em}
+.doc table{width:100%;margin:1.4em 0;border-collapse:collapse;font-size:.94em}
+.doc th,.doc td{padding:.5em .8em;border:1px solid var(--line);text-align:left}
+.doc th{background:var(--bg-list);font-weight:600}
+.cb{cursor:pointer}
+
+/* 登录页的密码显示开关 */
+.pw{position:relative}
+.pw input{padding-right:46px}
+.pw-toggle{position:absolute;right:7px;top:7px}
 .tile{
   width:24px;height:24px;display:grid;place-items:center;flex:none;border:1px solid var(--line);border-radius:5px;
   background:var(--bg);font:600 10.5px var(--font-mono);color:var(--text-2);
@@ -466,6 +508,8 @@ html:not([data-view="menu"]) .v-menu{display:none!important}
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></symbol>
 </svg>
 
 <!-- ================= 主界面 ================= -->
@@ -501,7 +545,7 @@ html:not([data-view="menu"]) .v-menu{display:none!important}
       <div class="user" id="userBtn"><span class="avatar">L</span>lixin</div>
     </div>
   </div>
-  <div class="pop user-menu v-menu" id="userMenu">
+  <div class="pop user-menu" id="userMenu" hidden>
     <div class="pop-label">主题</div>
     <button class="pop-item" data-set-theme="paper"><span class="swatch" style="background:linear-gradient(135deg,#FBF9F4 50%,#B5402A 50%)"></span>纸墨</button>
     <button class="pop-item" data-set-theme="graphite"><span class="swatch" style="background:linear-gradient(135deg,#1B1B1A 50%,#E2A75C 50%)"></span>石墨</button>
@@ -543,8 +587,17 @@ html:not([data-view="menu"]) .v-menu{display:none!important}
       <div class="ed-status x-trash x-empty x-history x-states"><span class="dot"></span>已保存</div>
       <div class="ed-status v-states"><span class="dot off"></span>未保存 · 离线，联网后自动保存</div>
       <button class="icon-btn x-trash x-empty" id="btnHistory" title="历史版本"><svg class="i"><use href="#i-clock"/></svg></button>
-      <button class="icon-btn x-trash x-empty" title="更多"><svg class="i"><use href="#i-more"/></svg></button>
+      <button class="icon-btn x-trash x-empty" id="btnMore" title="更多"><svg class="i"><use href="#i-more"/></svg></button>
     </header>
+    <div class="pop more-menu" id="moreMenu" hidden>
+      <button class="pop-item"><svg class="i"><use href="#i-folder"/></svg>移动到…</button>
+      <button class="pop-item"><svg class="i"><use href="#i-file"/></svg>导出为 Markdown</button>
+      <button class="pop-item" data-go="history"><svg class="i"><use href="#i-clock"/></svg>历史版本</button>
+      <div class="pop-sep"></div>
+      <button class="pop-item"><svg class="i"><use href="#i-trash"/></svg>移到回收站</button>
+      <div class="pop-sep"></div>
+      <div class="pop-foot">创建于 11月16日 21:50</div>
+    </div>
 
     <div class="banner v-trash">
       <span>这篇笔记在回收站中，<b>27 天后</b>自动彻底删除。</span><span class="sp"></span>
@@ -566,20 +619,7 @@ html:not([data-view="menu"]) .v-menu{display:none!important}
         <p>订单服务在晚高峰出现重复扣减库存，日志里同一条消息被消费了 3 次。初步怀疑是消费超时触发了重试，而业务侧没有做幂等。</p>
         <blockquote><p>结论先行：不是 Broker 的问题，是消费线程被一次慢查询拖住，超过了 <code class="inline">consumeTimeout</code>，消息被重新投递。</p></blockquote>
         <div class="slash-wrap v-slash" contenteditable="false">
-          <p class="slash-line">/<i class="caret"></i></p>
-          <div class="pop slash-menu">
-            <div class="pop-label">插入</div>
-            <button class="pop-item is-sel"><span class="tile">H1</span>一级标题<kbd>#</kbd></button>
-            <button class="pop-item"><span class="tile">H2</span>二级标题<kbd>##</kbd></button>
-            <button class="pop-item"><span class="tile">•</span>无序列表<kbd>-</kbd></button>
-            <button class="pop-item"><span class="tile">1.</span>有序列表<kbd>1.</kbd></button>
-            <button class="pop-item"><span class="tile">✓</span>任务列表<kbd>[ ]</kbd></button>
-            <button class="pop-item"><span class="tile">&lt;/&gt;</span>代码块<kbd>```</kbd></button>
-            <button class="pop-item"><span class="tile">”</span>引用<kbd>&gt;</kbd></button>
-            <button class="pop-item"><span class="tile">表</span>表格</button>
-            <button class="pop-item"><span class="tile">图</span>图片</button>
-            <button class="pop-item"><span class="tile">—</span>分割线<kbd>---</kbd></button>
-          </div>
+          <p class="slash-line" id="slashDemo">/<i class="caret"></i></p>
         </div>
 
         <h2>排查过程</h2>
@@ -699,6 +739,17 @@ html:not([data-view="menu"]) .v-menu{display:none!important}
   <button title="链接">链接</button>
 </div>
 
+<div class="pop slash-menu" id="slashMenu" hidden></div>
+
+<div class="viewer" id="viewer" hidden>
+  <button class="icon-btn viewer-close" title="关闭"><svg class="i"><use href="#i-x"/></svg></button>
+  <figure class="viewer-fig">
+    <div class="ph">截图占位 · 16:9</div>
+    <figcaption id="viewerCap"></figcaption>
+  </figure>
+  <div class="viewer-hint"><kbd>esc</kbd> 或点击空白处关闭</div>
+</div>
+
 <div class="toast v-states">
   <div>
     <strong>另一台设备修改了这篇笔记</strong>
@@ -754,7 +805,12 @@ html:not([data-view="menu"]) .v-menu{display:none!important}
     <h1>肄宁笔记</h1>
     <p>登录后继续写作</p>
     <label class="field"><span>用户名</span><input value="lixin" autocomplete="off"></label>
-    <label class="field"><span>密码</span><input type="password" value="notapassword" autocomplete="off"></label>
+    <label class="field"><span>密码</span>
+      <div class="pw">
+        <input type="password" id="pwInput" value="notapassword" autocomplete="off">
+        <button type="button" class="icon-btn pw-toggle" id="pwToggle" title="显示密码"><svg class="i"><use href="#i-eye"/></svg></button>
+      </div>
+    </label>
     <button class="btn-primary">登录</button>
     <small>暂未开放注册</small>
   </form>
@@ -770,6 +826,7 @@ html:not([data-view="menu"]) .v-menu{display:none!important}
   <div class="tw-row"><label>页面</label><div class="seg" data-key="view">
     <button data-v="main">主界面</button><button data-v="focus">专注</button><button data-v="palette">搜索</button>
     <button data-v="slash">插入菜单</button><button data-v="seltool">格式条</button><button data-v="history">历史版本</button>
+    <button data-v="more">更多菜单</button><button data-v="viewer">图片查看</button>
     <button data-v="trash">回收站</button><button data-v="menu">用户菜单</button><button data-v="empty">空状态</button>
     <button data-v="states">状态提示</button><button data-v="mobile">手机</button><button data-v="login">登录</button>
   </div></div>
@@ -828,6 +885,7 @@ $('#notes').addEventListener('click', e => {
 // 手机端正文直接复用桌面端的内容
 const mDoc = $('#doc').cloneNode(true);
 mDoc.removeAttribute('id');
+$$('[id]', mDoc).forEach(n => n.removeAttribute('id'));
 $('#mDoc').appendChild(mDoc);
 
 // ---------- 代码块 ----------
@@ -897,7 +955,12 @@ pal.addEventListener('mousedown', e => { if (e.target === pal) closePal(); });
 $$('[data-open-palette]').forEach(b => b.addEventListener('click', () => openPal()));
 document.addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); pal.hidden ? openPal() : closePal(); }
-  if (e.key === 'Escape' && !pal.hidden) closePal();
+  if (e.key === 'Escape') {
+    if (!pal.hidden) closePal();
+    else if (!viewer.hidden) closeViewer();
+    else if (!moreMenu.hidden) closeMore();
+    else if (!userMenu.hidden) closeUser();
+  }
 });
 
 // ---------- 选中文字后的格式条 ----------
@@ -912,7 +975,10 @@ function placeSel() {
   seltool.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
   seltool.style.top = Math.max(8, r.top - h - 8) + 'px';
 }
-document.addEventListener('selectionchange', placeSel);
+document.addEventListener('selectionchange', () => {
+  placeSel();
+  if (!slashMenu.hidden && !slash.demo) checkSlash();  // 光标移走后收起插入菜单
+});
 $('.ed-scroll').addEventListener('scroll', placeSel);
 seltool.addEventListener('mousedown', e => e.preventDefault());
 let demoSel = false;
@@ -922,6 +988,140 @@ function selectDemo() {
   const r = document.createRange(); r.setStart(node, i); r.setEnd(node, i + key.length);
   const s = getSelection(); s.removeAllRanges(); s.addRange(r); demoSel = true; placeSel();
 }
+
+// ---------- 插入菜单 ----------
+// 在行首或空格后输入 / 唤出；中文输入法下同一个键打出的是 、，同样生效
+const slashMenu = $('#slashMenu');
+const SLASH = [
+  {k: 'h1', t: 'H1', n: '一级标题', s: '#'},
+  {k: 'h2', t: 'H2', n: '二级标题', s: '##'},
+  {k: 'ul', t: '•', n: '无序列表', s: '-'},
+  {k: 'ol', t: '1.', n: '有序列表', s: '1.'},
+  {k: 'task', t: '✓', n: '任务列表', s: '[ ]'},
+  {k: 'code', t: '</>', n: '代码块', s: '```'},
+  {k: 'quote', t: '”', n: '引用', s: '>'},
+  {k: 'table', t: '表', n: '表格', s: ''},
+  {k: 'img', t: '图', n: '图片', s: ''},
+  {k: 'hr', t: '—', n: '分割线', s: '---'},
+];
+const slash = {items: SLASH, sel: 0, anchor: null, range: null, demo: false};
+function renderSlash() {
+  slashMenu.innerHTML = slash.items.length
+    ? '<div class="pop-label">插入</div>' + slash.items.map((it, i) =>
+        `<button class="pop-item${i === slash.sel ? ' is-sel' : ''}" data-i="${i}"><span class="tile">${esc(it.t)}</span>${it.n}${it.s ? `<kbd>${esc(it.s)}</kbd>` : ''}</button>`).join('')
+    : '<div class="pop-empty">没有匹配的内容类型</div>';
+}
+function placeSlash() {
+  if (slashMenu.hidden || !slash.anchor) return;
+  const r = slash.anchor(), w = slashMenu.offsetWidth, h = slashMenu.offsetHeight;
+  let top = r.bottom + 6;
+  if (top + h > innerHeight - 8 && r.top - h - 6 > 8) top = r.top - h - 6;
+  slashMenu.style.top = top + 'px';
+  slashMenu.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left)) + 'px';
+}
+function showSlash(anchor, q, demo) {
+  const lq = q.toLowerCase();
+  slash.items = SLASH.filter(it => !q || it.n.includes(q) || it.k.startsWith(lq));
+  slash.sel = 0; slash.anchor = anchor; slash.demo = !!demo;
+  renderSlash(); slashMenu.hidden = false; placeSlash();
+}
+function hideSlash() { slashMenu.hidden = true; slash.anchor = null; }
+function checkSlash() {
+  const s = getSelection(), node = s.anchorNode;
+  if (!s.isCollapsed || !node || node.nodeType !== 3 || !docEl.contains(node)
+      || node.parentElement.closest('.codeblock, .doc-title, [contenteditable="false"]')) return hideSlash();
+  const m = node.textContent.slice(0, s.anchorOffset).match(/(?:^|\s)[\/、]([^\s\/、]{0,12})$/);
+  if (!m) return hideSlash();
+  const end = s.anchorOffset, start = end - m[1].length - 1;
+  slash.range = {node, start, end};
+  showSlash(() => {
+    const r = document.createRange(); r.setStart(node, start); r.setEnd(node, start + 1);
+    return r.getBoundingClientRect();
+  }, m[1]);
+}
+const ex = (cmd, val) => document.execCommand(cmd, false, val);
+const CODE_TPL = '<div class="codeblock"><div class="code-head" contenteditable="false"><span class="lang">纯文本</span><span class="sp"></span>'
+  + '<button class="code-btn" data-fold>折叠</button><button class="code-btn" data-copy><svg class="i"><use href="#i-copy"/></svg><span>复制</span></button></div>'
+  + '<pre class="code"><span class="l">在这里输入代码</span></pre></div><p><br></p>';
+const TABLE_TPL = '<table><tr><th>列 1</th><th>列 2</th><th>列 3</th></tr>'
+  + '<tr><td><br></td><td><br></td><td><br></td></tr><tr><td><br></td><td><br></td><td><br></td></tr></table><p><br></p>';
+const IMG_TPL = '<figure class="img" contenteditable="false"><div class="ph is-uploading">截图占位<div class="upl"><span class="spin"></span>上传中</div></div></figure><p><br></p>';
+const SLASH_ACTIONS = {
+  h1: () => ex('formatBlock', 'h2'),
+  h2: () => ex('formatBlock', 'h3'),
+  quote: () => ex('formatBlock', 'blockquote'),
+  ul: () => ex('insertUnorderedList'),
+  ol: () => ex('insertOrderedList'),
+  hr: () => ex('insertHorizontalRule'),
+  task: () => ex('insertHTML', '<ul class="task"><li><span class="cb" contenteditable="false"></span><span>待办事项</span></li></ul><p><br></p>'),
+  code: () => ex('insertHTML', CODE_TPL),
+  table: () => ex('insertHTML', TABLE_TPL),
+  img: () => ex('insertHTML', IMG_TPL),
+};
+function chooseSlash(i) {
+  const it = slash.items[i];
+  if (slash.demo) { hideSlash(); set('view', 'main'); return; }
+  if (!it) return hideSlash();
+  // 先删掉输入的 “/关键词”，再插入对应内容
+  const {node, start, end} = slash.range, r = document.createRange();
+  r.setStart(node, start); r.setEnd(node, end);
+  const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+  ex('delete');
+  hideSlash();
+  SLASH_ACTIONS[it.k]();
+}
+docEl.addEventListener('input', e => { if (!e.isComposing) checkSlash(); });
+docEl.addEventListener('compositionend', checkSlash);
+docEl.addEventListener('keydown', e => {
+  if (slashMenu.hidden || slash.demo || e.isComposing) return;
+  const n = slash.items.length;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault(); if (!n) return;
+    slash.sel = (slash.sel + (e.key === 'ArrowDown' ? 1 : n - 1)) % n; renderSlash();
+  } else if (e.key === 'Enter') { e.preventDefault(); chooseSlash(slash.sel); }
+  else if (e.key === 'Escape') { e.preventDefault(); hideSlash(); }
+});
+slashMenu.addEventListener('mousedown', e => e.preventDefault());
+slashMenu.addEventListener('click', e => { const b = e.target.closest('.pop-item'); if (b) chooseSlash(+b.dataset.i); });
+$('.ed-scroll').addEventListener('scroll', placeSlash);
+addEventListener('resize', placeSlash);
+
+// ---------- 更多菜单、用户菜单、图片查看器 ----------
+const moreMenu = $('#moreMenu'), btnMore = $('#btnMore'), userMenu = $('#userMenu'), viewer = $('#viewer');
+function openMore() { moreMenu.hidden = false; btnMore.classList.add('is-on'); }
+function closeMore() { moreMenu.hidden = true; btnMore.classList.remove('is-on'); if (state.view === 'more') set('view', 'main'); }
+function openUser() { userMenu.hidden = false; }
+function closeUser() { userMenu.hidden = true; if (state.view === 'menu') set('view', 'main'); }
+function openViewer(cap) { $('#viewerCap').textContent = cap || ''; viewer.hidden = false; }
+function closeViewer() { viewer.hidden = true; if (state.view === 'viewer') set('view', 'main'); }
+btnMore.addEventListener('click', () => moreMenu.hidden ? openMore() : closeMore());
+moreMenu.addEventListener('click', e => { if (e.target.closest('.pop-item')) closeMore(); });
+$('#userBtn').addEventListener('click', () => userMenu.hidden ? openUser() : closeUser());
+viewer.addEventListener('click', e => { if (!e.target.closest('.viewer-fig')) closeViewer(); });
+docEl.addEventListener('click', e => {
+  const cb = e.target.closest('.cb');
+  if (cb && docEl.isContentEditable) { cb.parentElement.classList.toggle('on'); return; }
+  const ph = e.target.closest('.img .ph');
+  if (ph && !ph.classList.contains('is-uploading') && !e.target.closest('.upl')) {
+    const cap = $('figcaption', ph.closest('figure'));
+    openViewer(cap ? cap.textContent : '');
+  }
+});
+document.addEventListener('mousedown', e => {
+  const t = e.target;
+  if (t.closest('.tw, .tw-toggle')) return;
+  if (!moreMenu.hidden && !t.closest('#moreMenu, #btnMore')) closeMore();
+  if (!userMenu.hidden && !t.closest('#userMenu, #userBtn')) closeUser();
+  if (!slashMenu.hidden && !slash.demo && !t.closest('#slashMenu')) hideSlash();
+});
+
+// ---------- 登录页：显示或隐藏密码 ----------
+$('#pwToggle').addEventListener('click', () => {
+  const input = $('#pwInput'), show = input.type === 'password';
+  input.type = show ? 'text' : 'password';
+  $('use', $('#pwToggle')).setAttribute('href', show ? '#i-eye-off' : '#i-eye');
+  $('#pwToggle').title = show ? '隐藏密码' : '显示密码';
+});
 
 // ---------- Tweaks 与状态 ----------
 const defaults = {theme: 'paper', view: 'main', size: '17', width: '760', tw: '1'};
@@ -933,6 +1133,20 @@ params.forEach((v, k) => { if (k in defaults) state[k] = v; });
 // ?shot=1 用于截图：连 Tweaks 按钮也隐藏
 if (params.has('shot')) { state.tw = '0'; $('#twToggle').hidden = true; }
 
+// 切换页面时先收起所有浮层，再打开该页面要演示的那一个
+let lastView = null;
+function syncOverlays() {
+  pal.hidden = true; moreMenu.hidden = true; btnMore.classList.remove('is-on');
+  userMenu.hidden = true; viewer.hidden = true; hideSlash();
+  const v = state.view;
+  if (v === 'palette') openPal('超时');
+  if (v === 'more') openMore();
+  if (v === 'menu') openUser();
+  if (v === 'viewer') openViewer('消费耗时 P99，20:15 前后出现尖峰');
+  if (v === 'slash') requestAnimationFrame(() => {
+    if (state.view === 'slash') showSlash(() => $('#slashDemo').getBoundingClientRect(), '', true);
+  });
+}
 function apply() {
   const root = document.documentElement;
   root.dataset.theme = state.theme;
@@ -940,7 +1154,7 @@ function apply() {
   root.style.setProperty('--doc-size', state.size + 'px');
   root.style.setProperty('--doc-width', state.width + 'px');
   $('#app').classList.toggle('is-focus', state.view === 'focus' || state.view === 'history');
-  if (state.view === 'palette') { if (pal.hidden) openPal('超时'); } else pal.hidden = true;
+  if (lastView !== state.view) { lastView = state.view; syncOverlays(); }
   docEl.contentEditable = state.view === 'history' ? 'false' : 'true';
   if (state.view === 'seltool') requestAnimationFrame(selectDemo);
   else if (demoSel) { getSelection().removeAllRanges(); demoSel = false; }
@@ -956,16 +1170,12 @@ $$('.seg').forEach(seg => seg.addEventListener('click', e => {
 $('#twToggle').addEventListener('click', () => set('tw', state.tw === '1' ? '0' : '1'));
 $('#toggleSide').addEventListener('click', () => set('view', state.view === 'focus' ? 'main' : 'focus'));
 
-// 界面内的跳转：回收站、历史版本、用户菜单
+// 界面内的跳转：回收站、历史版本（时钟图标再点一次关闭）
 $('#navTrash').addEventListener('click', () => set('view', 'trash'));
 $('#navCur').addEventListener('click', () => set('view', 'main'));
-$('#btnHistory').addEventListener('click', () => set('view', 'history'));
-$('#userBtn').addEventListener('click', () => set('view', state.view === 'menu' ? 'main' : 'menu'));
+$('#btnHistory').addEventListener('click', () => set('view', state.view === 'history' ? 'main' : 'history'));
 $$('[data-go]').forEach(b => b.addEventListener('click', () => set('view', b.dataset.go)));
 $$('[data-set-theme]').forEach(b => b.addEventListener('click', () => set('theme', b.dataset.setTheme)));
-document.addEventListener('mousedown', e => {
-  if (state.view === 'menu' && !e.target.closest('#userMenu, #userBtn, .tw, .tw-toggle')) set('view', 'main');
-});
 apply();
 </script>
 </body>
