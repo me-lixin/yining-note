@@ -1517,7 +1517,7 @@ git commit -m "feat: 编辑器对比原型加入 Tiptap"
 
 设计文档要求用真实笔记验证往返无损。旧系统的笔记在 MySQL 的 `note` 表（`id`、`user_id`、`content` 等列），用户在 `user` 表（`username` 列）。
 
-**这一步需要作者参与**：真实笔记在哪个数据库（本机 `127.0.0.1:3306/note` 还是云服务器上的库），以及用哪个数据库账号、哪个用户名导出，由作者决定并通过环境变量提供。不要自己去旧项目的配置文件里取密码。
+**作者已经决定（2026-11-19）**：真实笔记在本机 MySQL（`127.0.0.1:3306` 的 `note` 库）；允许从旧项目的配置文件 `/Users/lixin/project/note-service/src/main/resources/application.yml` 读取数据库账号密码用于这次导出。密码只能像 Step 2 那样从配置文件取出后直接放进环境变量：不要打印到终端，不要写进任何文件（包括报告），不要出现在提交里；也不要用 `cat`、`grep` 等方式查看这个配置文件的内容，里面还有别的密钥。
 
 **Files:**
 - Create: `prototypes/editor/scripts/export_legacy.py`
@@ -1540,6 +1540,7 @@ git commit -m "feat: 编辑器对比原型加入 Tiptap"
 
     LEGACY_DB_USER=... LEGACY_DB_PASSWORD=... LEGACY_USERNAME=... uv run scripts/export_legacy.py
 
+不设置 LEGACY_USERNAME 时只列出旧库里的用户和各自的笔记数，不导出。
 可选环境变量：LEGACY_DB_HOST（默认 127.0.0.1）、LEGACY_DB_PORT（默认 3306）、LEGACY_DB_NAME（默认 note）。
 文件写到 samples/real/，这个目录已被 .gitignore 忽略，不会进入版本库。
 """
@@ -1558,6 +1559,13 @@ QUERY = """
     ORDER BY n.id
 """
 
+USERS_QUERY = """
+    SELECT u.username, COUNT(n.id)
+    FROM `user` u LEFT JOIN note n ON n.user_id = u.id
+    GROUP BY u.id, u.username
+    ORDER BY COUNT(n.id) DESC
+"""
+
 
 def main() -> None:
     connection = pymysql.connect(
@@ -1568,8 +1576,15 @@ def main() -> None:
         database=os.environ.get("LEGACY_DB_NAME", "note"),
         charset="utf8mb4",
     )
+    username = os.environ.get("LEGACY_USERNAME")
     with connection, connection.cursor() as cursor:
-        cursor.execute(QUERY, (os.environ["LEGACY_USERNAME"],))
+        if not username:
+            cursor.execute(USERS_QUERY)
+            print("没有设置 LEGACY_USERNAME。旧库里的用户和笔记数：")
+            for name, count in cursor.fetchall():
+                print(f"  {name}: {count} 篇")
+            return
+        cursor.execute(QUERY, (username,))
         rows = cursor.fetchall()
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -1586,17 +1601,36 @@ if __name__ == "__main__":
     main()
 ````
 
-- [ ] **Step 2: 请作者设置环境变量后运行导出**
+- [ ] **Step 2: 从旧配置取出数据库账号，确定作者的用户名，运行导出**
+
+先把账号密码放进当前终端的环境变量。这条命令没有任何输出，密码不会显示出来：
 
 ```bash
-export LEGACY_DB_USER=（数据库账号）
-export LEGACY_DB_PASSWORD=（数据库密码）
-export LEGACY_USERNAME=（旧系统里作者的登录名）
-# 库不在本机时再设置 LEGACY_DB_HOST、LEGACY_DB_PORT、LEGACY_DB_NAME
-uv run scripts/export_legacy.py
+eval "$(uv run --quiet --with pyyaml python - <<'EOF'
+import shlex
+import yaml
+
+with open("/Users/lixin/project/note-service/src/main/resources/application.yml", encoding="utf-8") as f:
+    datasource = yaml.safe_load(f)["spring"]["datasource"]
+print(f"export LEGACY_DB_USER={shlex.quote(str(datasource['username']))}")
+print(f"export LEGACY_DB_PASSWORD={shlex.quote(str(datasource['password']))}")
+EOF
+)"
 ```
 
-Expected: 打印 `导出 N 篇到 …/samples/real` 和最长、中位、合计字数，N 大于 0。如果 N 是 0，多半是 `LEGACY_USERNAME` 不对或连错了库，和作者确认后重跑。
+再列出旧库里的用户：
+
+Run: `uv run scripts/export_legacy.py`
+Expected: 打印“没有设置 LEGACY_USERNAME。旧库里的用户和笔记数：”和每个用户一行。
+
+只有一个用户有笔记时，就用这个用户名。有笔记的用户不止一个时，停下来把这份列表交给作者，由作者指出哪个是他本人，不要自己猜。
+
+确定用户名后导出（把 `作者的用户名` 换成实际的用户名）：
+
+Run: `LEGACY_USERNAME=作者的用户名 uv run scripts/export_legacy.py`
+Expected: 打印 `导出 N 篇到 …/samples/real` 和最长、中位、合计字数，N 等于上一步列表里该用户的笔记数或略少（正文为空的不导出）。
+
+如果这几条命令不是在同一个终端会话里执行的，环境变量会丢失，需要重新执行第一条。
 
 - [ ] **Step 3: 确认真实笔记没有进入版本库**
 
