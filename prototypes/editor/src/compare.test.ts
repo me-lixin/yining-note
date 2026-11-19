@@ -26,6 +26,11 @@ describe('compareMarkdown：等价写法不算差异', () => {
   it('多余的转义符', () => {
     expect(compareMarkdown('价格是 3\\*4\n', '价格是 3*4\n').equal).toBe(true)
   })
+
+  it('只有换行符不同（CRLF 与 LF）', () => {
+    const lf = '第一行\n第二行\n\n```js\nlet a\nlet b\n```\n'
+    expect(compareMarkdown(lf.replaceAll('\n', '\r\n'), lf).equal).toBe(true)
+  })
 })
 
 describe('compareMarkdown：内容变化要报出来', () => {
@@ -66,5 +71,31 @@ describe('compareMarkdown：内容变化要报出来', () => {
     const a = Array.from({ length: 8 }, (_, i) => `段落 ${i}`).join('\n\n')
     const b = Array.from({ length: 8 }, (_, i) => `改动 ${i}`).join('\n\n')
     expect(compareMarkdown(a, b).differences).toHaveLength(5)
+  })
+
+  it('长代码块靠后的改动：两边的摘录要能看出不同', () => {
+    const lines = Array.from({ length: 40 }, (_, i) => `    line_${i} = ${i}`)
+    const changed = lines.map((line, i) => (i === 35 ? line.trimStart() : line))
+    const fence = (body: string[]) => '```python\n' + body.join('\n') + '\n```\n'
+    const result = compareMarkdown(fence(lines), fence(changed))
+    expect(result.differences).toHaveLength(1)
+    const difference = result.differences[0]!
+    expect(difference.path).toBe('root > code[0]')
+    expect(difference.expected).not.toBe(difference.actual)
+    expect(difference.expected).toContain('    line_35')
+    expect(difference.actual).toContain('line_35')
+    expect(difference.actual).not.toContain('    line_35')
+    expect(difference.expected.length).toBeLessThanOrEqual(240)
+  })
+
+  it('长文里少了靠后的一段：要指出是哪一段', () => {
+    const paragraphs = Array.from({ length: 30 }, (_, i) => `这是第 ${i} 段的内容`)
+    const result = compareMarkdown(paragraphs.join('\n\n'), paragraphs.filter((_, i) => i !== 24).join('\n\n'))
+    expect(result.differences).toHaveLength(1)
+    const difference = result.differences[0]!
+    expect(difference.path).toBe('root')
+    expect(difference.expected).not.toBe(difference.actual)
+    expect(difference.expected).toContain('第 24 段')
+    expect(difference.actual).toContain('第 25 段')
   })
 })
