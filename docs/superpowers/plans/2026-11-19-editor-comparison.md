@@ -350,6 +350,13 @@ git commit -m "feat: 编辑器对比原型的工程骨架和往返比较函数"
 - Create: `prototypes/editor/samples/syntax.md`
 - Create: `prototypes/editor/scripts/check.mjs`
 
+> **执行记录（2026-11-19）**：任务复查后对 `src/harness.ts` 和 `scripts/check.mjs` 做了三处修正（提交 `ff9483f`），下面的代码是修正前的版本，以仓库里的文件为准。
+> 1. 载入前先把编辑计数清零，载入过程中同步触发的回调也会被计入。
+> 2. 长文样本改为不计空白满三万字：语法样本 10 份，每份后面用正文段落补足（共 30030 字、40 个代码块）。`ProtoApi` 多了 `sampleSize(sample)`，长文那一行输出变成“输入延迟（长文，30030 字不计空白）：…”。
+> 3. 输入的文字没有进入编辑器、或记录到的按键数不对时，脚本直接报错，不再输出延迟数字。
+>
+> 后面各任务示例输出里的长文延迟和载入耗时是按旧样本测的，实际数字会不同。
+
 **Interfaces:**
 - Consumes: `compareMarkdown`、`CompareResult`（Task 1）
 - Produces:
