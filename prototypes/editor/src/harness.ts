@@ -3,7 +3,15 @@ import { compareMarkdown, type CompareResult } from './compare'
 import './harness.css'
 
 export const LONG_SAMPLE = '（生成）长文'
+/** 长文的字数，不计空白。 */
 const LONG_SAMPLE_CHARS = 30000
+/** 长文里语法样本的份数，其余用正文段落补足，这样代码块和表格的密度接近真实的长笔记。 */
+const LONG_SAMPLE_COPIES = 10
+const PROSE =
+  '今天把同步的思路又理了一遍：每次保存都带上当前版本号，服务器发现版本对不上就拒绝，由客户端决定怎么合并。这样做的好处是服务器不需要理解内容，坏处是冲突只能在客户端处理，所以界面上必须把两边的差别讲清楚，不能悄悄覆盖。'
+
+/** 不计空白的字符数。 */
+const textSize = (text: string): number => text.replace(/\s/g, '').length
 
 export interface RoundtripResult extends CompareResult {
   /** setMarkdown 耗时，毫秒 */
@@ -13,6 +21,8 @@ export interface RoundtripResult extends CompareResult {
 /** 给自动化脚本用的入口，挂在 window.__proto 上。 */
 export interface ProtoApi {
   samples: string[]
+  /** 一个样本的字数，不计空白。 */
+  sampleSize(sample: string): number
   /** 载入一个样本，返回 setMarkdown 的耗时（毫秒）。 */
   load(sample: string): number
   loadText(markdown: string): number
@@ -39,8 +49,9 @@ function collectSamples(): Map<string, string> {
   for (const [path, content] of Object.entries(files)) samples.set(path.replace('../samples/', ''), content)
   const syntax = samples.get('syntax.md')
   if (syntax) {
-    const copies = Math.ceil(LONG_SAMPLE_CHARS / syntax.length)
-    samples.set(LONG_SAMPLE, Array.from({ length: copies }, () => syntax).join('\n'))
+    const fill = Math.max(0, Math.ceil((LONG_SAMPLE_CHARS / LONG_SAMPLE_COPIES - textSize(syntax)) / textSize(PROSE)))
+    const block = [syntax.trimEnd(), ...Array.from({ length: fill }, () => PROSE)].join('\n\n')
+    samples.set(LONG_SAMPLE, Array.from({ length: LONG_SAMPLE_COPIES }, () => block).join('\n\n') + '\n')
   }
   return samples
 }
@@ -86,10 +97,11 @@ export async function start(name: string, createEditor: CreateEditor): Promise<v
   })
 
   const loadText = (markdown: string): number => {
+    // 先清零再载入：载入过程中触发的回调也要计入，否则查不出“打开就算修改”
+    edits = 0
     const startedAt = performance.now()
     editor.setMarkdown(markdown)
     const loadMs = Math.round(performance.now() - startedAt)
-    edits = 0
     renderStatus()
     return loadMs
   }
@@ -141,6 +153,7 @@ export async function start(name: string, createEditor: CreateEditor): Promise<v
 
   window.__proto = {
     samples: [...samples.keys()],
+    sampleSize: (sample) => textSize(samples.get(sample) ?? ''),
     load,
     loadText,
     markdown: () => editor.getMarkdown(),

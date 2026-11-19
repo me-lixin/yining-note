@@ -37,6 +37,7 @@ function initialGzipBytes(name) {
 
 async function measureLatency(page, name, sample) {
   const loadMs = await page.evaluate((s) => window.__proto.load(s), sample)
+  const chars = await page.evaluate((s) => window.__proto.sampleSize(s), sample)
   if (name === 'plain') {
     await page.click('#editor textarea')
     await page.evaluate(() => {
@@ -53,7 +54,10 @@ async function measureLatency(page, name, sample) {
   await page.waitForTimeout(200)
   const latencies = await page.evaluate(() => window.__proto.stopLatency())
   const typedOk = (await page.evaluate(() => window.__proto.markdown())).includes(TYPED)
-  return { loadMs, typedOk, keys: latencies.length, median: percentile(latencies, 50), p95: percentile(latencies, 95) }
+  if (!typedOk || latencies.length !== TYPED.length) {
+    throw new Error(`${name} 的输入延迟测量无效（${sample}）：记录到 ${latencies.length}/${TYPED.length} 次按键，输入的文字${typedOk ? '已' : '没有'}进入编辑器`)
+  }
+  return { loadMs, chars, typedOk, keys: latencies.length, median: percentile(latencies, 50), p95: percentile(latencies, 95) }
 }
 
 async function checkRoundtrip(page, samples) {
@@ -186,7 +190,7 @@ for (const name of EDITORS) {
   const extraKb = r.initialGzipKb - report.plain.initialGzipKb
   console.log(`首屏体积（gzip）：${r.initialGzipKb} KB${name === 'plain' ? '' : `，比纯文本框多 ${extraKb} KB`}`)
   console.log(`输入延迟（短文）：中位 ${r.latencyShort.median} ms，p95 ${r.latencyShort.p95} ms`)
-  console.log(`输入延迟（长文）：中位 ${r.latencyLong.median} ms，p95 ${r.latencyLong.p95} ms，载入 ${r.latencyLong.loadMs} ms`)
+  console.log(`输入延迟（长文，${r.latencyLong.chars} 字不计空白）：中位 ${r.latencyLong.median} ms，p95 ${r.latencyLong.p95} ms，载入 ${r.latencyLong.loadMs} ms`)
   if (name === 'plain') continue
   const lossy = r.roundtrip.filter((item) => !item.equal)
   const selfEdits = r.roundtrip.filter((item) => item.editsAfterLoad > 0)
