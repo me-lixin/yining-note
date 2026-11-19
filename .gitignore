@@ -1,2 +1,7 @@
 prototypes/ui/screenshots/
 .DS_Store
+node_modules/
+prototypes/editor/dist/
+prototypes/editor/report/
+prototypes/editor/.uploads/
+prototypes/editor/samples/real/
