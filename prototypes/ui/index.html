@@ -92,7 +92,7 @@ kbd{
 }
 .app.is-focus{grid-template-columns:0 0 minmax(0,1fr)}
 .side,.list{overflow:hidden;min-width:0}
-.side{background:var(--bg-side)}
+.side{position:relative;background:var(--bg-side)}
 .list{background:var(--bg-list);border-left:1px solid var(--line);border-right:1px solid var(--line)}
 .app.is-focus .list{border-color:transparent}
 .side-inner{width:232px;height:100%;display:flex;flex-direction:column;padding:18px 10px 12px}
@@ -160,7 +160,8 @@ kbd{
 .crumb{margin-left:6px;font-size:13px;color:var(--text-3)}
 .crumb b{font-weight:400;color:var(--text-2)}
 .crumb span{margin:0 6px}
-.ed-status{margin-left:auto;margin-right:6px;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-3)}
+.ed-bar .sp{flex:1}
+.ed-status{margin-right:6px;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-3)}
 .ed-status .dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
 .ed-scroll{flex:1;overflow:auto}
 
@@ -269,11 +270,11 @@ kbd{
 [data-view="mobile"] .app,[data-view="login"] .app{display:none}
 [data-view="mobile"] .stage-mobile{display:flex}
 [data-view="login"] .stage-login{display:grid}
-.stage-mobile{height:100vh;overflow:auto;justify-content:center;gap:56px;padding:28px;background:var(--bg-side)}
+.stage-mobile{height:100vh;overflow:auto;justify-content:safe center;gap:40px;padding:28px;background:var(--bg-side)}
 .phone{margin:auto 0;flex:none;text-align:center}
 .phone-frame{
   width:372px;height:min(780px,calc(100vh - 100px));padding:10px;border-radius:46px;
-  background:#0D0D0C;box-shadow:0 30px 70px -22px rgba(0,0,0,.5);
+  background:#0D0D0C;box-shadow:0 30px 70px -22px rgba(0,0,0,.5),0 0 0 1px rgba(128,128,128,.28);
 }
 .phone-screen{position:relative;height:100%;display:flex;flex-direction:column;overflow:hidden;border-radius:36px;background:var(--bg);text-align:left}
 .phone-cap{margin:14px 0 0;font-size:12px;color:var(--text-3);letter-spacing:.08em}
@@ -294,6 +295,114 @@ kbd{
 .m-doc .doc-meta{margin-bottom:26px}
 .m-doc .code{font-size:12.5px}
 .m-doc .code .l::before{width:32px;padding-right:12px}
+
+/* ---------- 按页面显示或隐藏的部件 ---------- */
+html:not([data-view="trash"]) .v-trash,
+html:not([data-view="history"]) .v-history,
+html:not([data-view="empty"]) .v-empty,
+html:not([data-view="states"]) .v-states,
+html:not([data-view="slash"]) .v-slash,
+html:not([data-view="menu"]) .v-menu{display:none!important}
+[data-view="trash"] .x-trash,
+[data-view="empty"] .x-empty,
+[data-view="history"] .x-history,
+[data-view="states"] .x-states{display:none!important}
+
+/* 通用按钮、提示条、浮层 */
+.btn{
+  height:28px;padding:0 12px;flex:none;border:1px solid var(--line);border-radius:var(--radius);
+  background:var(--surface);font-size:13px;color:var(--text);white-space:nowrap;transition:background .15s,opacity .15s;
+}
+.btn:hover{background:var(--hover)}
+.btn.primary{border-color:transparent;background:var(--btn-bg);color:var(--btn-text);font-weight:600}
+.btn.primary:hover{opacity:.9}
+.banner{
+  display:flex;align-items:center;gap:8px;flex:none;margin:0 12px 4px;padding:8px 8px 8px 14px;
+  border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--bg-list);font-size:13px;color:var(--text-2);
+}
+.banner b{color:var(--text);font-weight:600}
+.banner .sp{flex:1}
+.pop{padding:6px;border-radius:calc(var(--radius-lg) + 2px);background:var(--surface);box-shadow:var(--shadow-pop);font-family:var(--font-ui);font-size:14px;line-height:1.5}
+.pop-label{padding:6px 10px 4px;font-size:12px;color:var(--text-3);letter-spacing:.08em}
+.pop-item{display:flex;align-items:center;gap:10px;width:100%;height:34px;padding:0 10px;border-radius:var(--radius);color:var(--text);text-align:left;white-space:nowrap}
+.pop-item:hover,.pop-item.is-sel{background:var(--sel)}
+.pop-item kbd{margin-left:auto;border:0;background:transparent;font-size:12px}
+.pop-sep{height:1px;margin:6px 4px;background:var(--line)}
+
+/* 插入菜单 */
+.slash-wrap{position:relative}
+.slash-line{margin:0 0 1.1em}
+.caret{display:inline-block;width:1.5px;height:1.1em;margin-left:1px;vertical-align:-.18em;background:var(--accent);animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.slash-menu{position:absolute;left:0;top:calc(100% - .6em);z-index:5;width:268px}
+.tile{
+  width:24px;height:24px;display:grid;place-items:center;flex:none;border:1px solid var(--line);border-radius:5px;
+  background:var(--bg);font:600 10.5px var(--font-mono);color:var(--text-2);
+}
+
+/* 选中文字后的格式条 */
+.seltool{position:fixed;z-index:15;display:flex;align-items:center;gap:2px;padding:4px;border-radius:calc(var(--radius-lg) + 2px);background:var(--surface);box-shadow:var(--shadow-pop)}
+.seltool[hidden]{display:none}
+.seltool button{min-width:30px;height:30px;padding:0 8px;border-radius:var(--radius);font-size:13px;color:var(--text)}
+.seltool button:hover{background:var(--sel)}
+.seltool .b{font-weight:700}
+.seltool .it{font-family:Georgia,serif;font-style:italic}
+.seltool .s{text-decoration:line-through}
+.seltool .c{font-family:var(--font-mono);font-size:12px}
+.seltool i{width:1px;height:16px;margin:0 3px;background:var(--line)}
+
+/* 用户菜单 */
+.user{cursor:pointer;border-radius:var(--radius);transition:background .15s}
+.user:hover{background:var(--hover)}
+.user-menu{position:absolute;left:10px;bottom:54px;z-index:6;width:212px}
+.swatch{width:16px;height:16px;flex:none;border-radius:50%;border:1px solid rgba(128,128,128,.35)}
+.pop-item.on::after{content:"";width:6px;height:6px;margin-left:auto;border-radius:50%;background:var(--accent)}
+
+/* 回收站 */
+.list-hint{padding:0 18px 12px;font-size:12px;color:var(--text-3)}
+.note .left{color:var(--text-3)}
+.note .left.soon{color:var(--accent)}
+[data-view="trash"] .tree .cur,[data-view="empty"] .tree .cur{background:none;color:var(--text-2);font-weight:400}
+[data-view="trash"] #navTrash{background:var(--sel);color:var(--text);font-weight:500}
+
+/* 历史版本 */
+.ed-main{flex:1;display:flex;min-height:0}
+.ed-scroll{min-width:0}
+.hist{width:288px;flex:none;display:flex;flex-direction:column;border-left:1px solid var(--line);background:var(--bg-list)}
+.hist-head{display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 8px 0 16px;font-family:var(--font-title);font-size:15px;font-weight:var(--title-weight)}
+.hist-list{flex:1;overflow:auto;padding:0 8px 8px}
+.hist-day{padding:12px 8px 4px;font-size:12px;color:var(--text-3);letter-spacing:.08em}
+.hist-row{display:flex;align-items:center;gap:8px;height:36px;padding:0 8px;border-radius:var(--radius);cursor:pointer;transition:background .15s}
+.hist-row:hover{background:var(--hover)}
+.hist-row.is-sel{background:var(--sel);font-weight:500}
+.hist-row time{font-family:var(--font-meta);font-variant-numeric:tabular-nums}
+.hist-row .tag{padding:1px 7px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:11px;font-weight:500}
+.hist-row .n{margin-left:auto;font-family:var(--font-meta);font-size:12px;color:var(--text-3);font-weight:400}
+.hist-foot{padding:10px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--text-3)}
+
+/* 空状态 */
+.list-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:0 24px 12vh;text-align:center;color:var(--text-3)}
+.list-empty p{margin:0}
+.ed-empty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding-bottom:12vh;color:var(--text-3)}
+.ed-empty p{margin:0}
+.ed-empty .big{font-family:var(--font-title);font-size:18px;color:var(--text-2)}
+
+/* 状态提示 */
+.ed-status .dot.off{background:transparent;border:1.5px solid var(--text-3)}
+.upl.fail{top:12px;bottom:auto;gap:10px;padding:4px 4px 4px 12px;color:var(--text)}
+.upl.fail button{height:24px;padding:0 10px;border-radius:999px;background:var(--btn-bg);color:var(--btn-text);font-size:12px}
+.toast{
+  position:fixed;left:50%;bottom:28px;z-index:15;transform:translateX(-50%);
+  display:flex;align-items:center;gap:14px;width:max-content;max-width:min(640px,calc(100vw - 32px));padding:14px 10px 14px 18px;
+  border-radius:calc(var(--radius-lg) + 2px);background:var(--surface);box-shadow:var(--shadow-pop);font-size:13px;color:var(--text-2);
+}
+.toast strong{display:block;margin-bottom:2px;font-size:14px;color:var(--text)}
+.toast p{margin:0}
+
+/* 手机端抽屉 */
+.m-dim{position:absolute;inset:0;background:rgba(0,0,0,.34)}
+.m-drawer{position:absolute;inset:0 18% 0 0;background:var(--bg-side);box-shadow:8px 0 30px -10px rgba(0,0,0,.35)}
+.m-drawer .side-inner{width:100%}
 
 /* ---------- 登录 ---------- */
 .stage-login{height:100vh;place-items:center;background:var(--bg)}
@@ -330,7 +439,7 @@ kbd{
 .tw-row{display:grid;grid-template-columns:40px 1fr;align-items:center;gap:8px;margin-top:8px}
 .tw-row label{color:#999;font-size:12px}
 .seg{display:flex;flex-wrap:wrap;gap:4px}
-.seg button{flex:1;height:28px;padding:0 8px;border-radius:6px;background:#222;color:#bbb;font-size:12px;white-space:nowrap}
+.seg button{flex:1 0 auto;height:28px;padding:0 8px;border-radius:6px;background:#222;color:#bbb;font-size:12px;white-space:nowrap}
 .seg button:hover{background:#2c2c2c;color:#fff}
 .seg button.on{background:#eee;color:#111;font-weight:600}
 
@@ -356,6 +465,7 @@ kbd{
   <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
 </svg>
 
 <!-- ================= 主界面 ================= -->
@@ -377,44 +487,100 @@ kbd{
       <li>
         <div class="tree-row"><svg class="i chev"><use href="#i-down"/></svg><svg class="i"><use href="#i-folder"/></svg>工作<span class="count">41</span></div>
         <ul>
-          <li><div class="tree-row is-active"><span class="gap"></span><svg class="i"><use href="#i-folder"/></svg>排查记录<span class="count">7</span></div></li>
+          <li><div class="tree-row is-active cur" id="navCur"><span class="gap"></span><svg class="i"><use href="#i-folder"/></svg>排查记录<span class="count">7</span></div></li>
           <li><div class="tree-row"><span class="gap"></span><svg class="i"><use href="#i-folder"/></svg>会议纪要<span class="count">9</span></div></li>
           <li><div class="tree-row"><span class="gap"></span><svg class="i"><use href="#i-folder"/></svg>方案设计<span class="count">25</span></div></li>
         </ul>
       </li>
       <li><div class="tree-row"><svg class="i chev"><use href="#i-right"/></svg><svg class="i"><use href="#i-folder"/></svg>学习<span class="count">63</span></div></li>
       <li><div class="tree-row"><svg class="i chev"><use href="#i-right"/></svg><svg class="i"><use href="#i-folder"/></svg>生活<span class="count">18</span></div></li>
+      <li class="v-empty"><div class="tree-row is-active"><span class="gap"></span><svg class="i"><use href="#i-folder"/></svg>新建文件夹<span class="count">0</span></div></li>
     </ul>
     <div class="side-foot">
-      <div class="nav-item"><svg class="i"><use href="#i-trash"/></svg>回收站</div>
-      <div class="user"><span class="avatar">L</span>lixin</div>
+      <div class="nav-item" id="navTrash"><svg class="i"><use href="#i-trash"/></svg>回收站</div>
+      <div class="user" id="userBtn"><span class="avatar">L</span>lixin</div>
     </div>
-  </div></aside>
+  </div>
+  <div class="pop user-menu v-menu" id="userMenu">
+    <div class="pop-label">主题</div>
+    <button class="pop-item" data-set-theme="paper"><span class="swatch" style="background:linear-gradient(135deg,#FBF9F4 50%,#B5402A 50%)"></span>纸墨</button>
+    <button class="pop-item" data-set-theme="graphite"><span class="swatch" style="background:linear-gradient(135deg,#1B1B1A 50%,#E2A75C 50%)"></span>石墨</button>
+    <button class="pop-item" data-set-theme="celadon"><span class="swatch" style="background:linear-gradient(135deg,#FFFFFF 50%,#2E7C6A 50%)"></span>青瓷</button>
+    <div class="pop-sep"></div>
+    <button class="pop-item">导出全部笔记</button>
+    <button class="pop-item">退出登录</button>
+  </div>
+  </aside>
 
   <section class="list"><div class="list-inner">
     <header class="list-head">
-      <h2>排查记录</h2><span class="sub">7 篇</span>
-      <button class="icon-btn" title="新建笔记"><svg class="i"><use href="#i-plus"/></svg></button>
+      <h2><span class="x-trash x-empty">排查记录</span><span class="v-trash">回收站</span><span class="v-empty">新建文件夹</span></h2>
+      <span class="sub"><span class="x-trash x-empty">7 篇</span><span class="v-trash">3 篇</span><span class="v-empty">0 篇</span></span>
+      <button class="icon-btn x-trash" title="新建笔记"><svg class="i"><use href="#i-plus"/></svg></button>
+      <button class="btn v-trash" style="margin-left:auto">清空</button>
     </header>
-    <ul class="notes" id="notes"></ul>
+    <ul class="notes x-trash x-empty" id="notes"></ul>
+
+    <div class="list-hint v-trash">删除的笔记保留 30 天，到期自动清除</div>
+    <ul class="notes v-trash">
+      <li class="note is-active"><h3>Nginx 配置备忘（旧）</h3><p>这份配置已经合并进《线上接口偶发 504 的定位》，这里留作对照。</p><time>3 天前删除 · <span class="left">剩余 27 天</span></time></li>
+      <li class="note"><h3>临时记录</h3><p>周三前确认备份桶的权限，问一下对象存储的生命周期规则怎么配。</p><time>18 天前删除 · <span class="left">剩余 12 天</span></time></li>
+      <li class="note"><h3>面试题整理（草稿）</h3><p>线程池的七个参数，拒绝策略有哪几种，各自适用的场景。</p><time>28 天前删除 · <span class="left soon">剩余 2 天</span></time></li>
+    </ul>
+
+    <div class="list-empty v-empty">
+      <p>这个文件夹还没有笔记</p>
+      <button class="btn primary">新建笔记</button>
+    </div>
   </div></section>
 
   <main class="editor">
     <header class="ed-bar">
       <button class="icon-btn" id="toggleSide" title="收起或展开侧栏"><svg class="i"><use href="#i-panel"/></svg></button>
-      <div class="crumb"><b>工作</b><span>/</span><b>排查记录</b></div>
-      <div class="ed-status"><span class="dot"></span>已保存</div>
-      <button class="icon-btn" title="历史版本"><svg class="i"><use href="#i-clock"/></svg></button>
-      <button class="icon-btn" title="更多"><svg class="i"><use href="#i-more"/></svg></button>
+      <div class="crumb x-trash x-empty"><b>工作</b><span>/</span><b>排查记录</b></div>
+      <div class="crumb v-trash"><b>回收站</b></div>
+      <span class="sp"></span>
+      <div class="ed-status x-trash x-empty x-history x-states"><span class="dot"></span>已保存</div>
+      <div class="ed-status v-states"><span class="dot off"></span>未保存 · 离线，联网后自动保存</div>
+      <button class="icon-btn x-trash x-empty" id="btnHistory" title="历史版本"><svg class="i"><use href="#i-clock"/></svg></button>
+      <button class="icon-btn x-trash x-empty" title="更多"><svg class="i"><use href="#i-more"/></svg></button>
     </header>
+
+    <div class="banner v-trash">
+      <span>这篇笔记在回收站中，<b>27 天后</b>自动彻底删除。</span><span class="sp"></span>
+      <button class="btn">彻底删除</button><button class="btn primary">恢复</button>
+    </div>
+    <div class="banner v-history">
+      <span>正在查看 <b>昨天 16:42</b> 的版本，内容不可编辑。</span><span class="sp"></span>
+      <button class="btn" data-go="main">返回当前版本</button><button class="btn primary">恢复此版本</button>
+    </div>
+
+    <div class="ed-main">
     <div class="ed-scroll">
-      <article class="doc" id="doc" contenteditable="true" spellcheck="false">
+      <article class="doc x-trash x-empty" id="doc" contenteditable="true" spellcheck="false">
         <h1 class="doc-title">RocketMQ 消费重试排查记录</h1>
-        <div class="doc-meta" contenteditable="false">今天 21:04 更新 · 1,286 字</div>
+        <div class="doc-meta x-history" contenteditable="false">今天 21:04 更新 · 1,286 字</div>
+        <div class="doc-meta v-history" contenteditable="false">昨天 16:42 的版本 · 968 字</div>
 
         <h2>现象</h2>
         <p>订单服务在晚高峰出现重复扣减库存，日志里同一条消息被消费了 3 次。初步怀疑是消费超时触发了重试，而业务侧没有做幂等。</p>
         <blockquote><p>结论先行：不是 Broker 的问题，是消费线程被一次慢查询拖住，超过了 <code class="inline">consumeTimeout</code>，消息被重新投递。</p></blockquote>
+        <div class="slash-wrap v-slash" contenteditable="false">
+          <p class="slash-line">/<i class="caret"></i></p>
+          <div class="pop slash-menu">
+            <div class="pop-label">插入</div>
+            <button class="pop-item is-sel"><span class="tile">H1</span>一级标题<kbd>#</kbd></button>
+            <button class="pop-item"><span class="tile">H2</span>二级标题<kbd>##</kbd></button>
+            <button class="pop-item"><span class="tile">•</span>无序列表<kbd>-</kbd></button>
+            <button class="pop-item"><span class="tile">1.</span>有序列表<kbd>1.</kbd></button>
+            <button class="pop-item"><span class="tile">✓</span>任务列表<kbd>[ ]</kbd></button>
+            <button class="pop-item"><span class="tile">&lt;/&gt;</span>代码块<kbd>```</kbd></button>
+            <button class="pop-item"><span class="tile">”</span>引用<kbd>&gt;</kbd></button>
+            <button class="pop-item"><span class="tile">表</span>表格</button>
+            <button class="pop-item"><span class="tile">图</span>图片</button>
+            <button class="pop-item"><span class="tile">—</span>分割线<kbd>---</kbd></button>
+          </div>
+        </div>
 
         <h2>排查过程</h2>
         <ul class="task">
@@ -423,7 +589,9 @@ kbd{
           <li><span class="cb"></span><span>给扣减库存接口补幂等键</span></li>
         </ul>
         <figure class="img" contenteditable="false">
-          <div class="ph">截图占位 · 16:9</div>
+          <div class="ph">截图占位 · 16:9
+            <div class="upl fail v-states">上传失败<button>重试</button></div>
+          </div>
           <figcaption>消费耗时 P99，20:15 前后出现尖峰</figcaption>
         </figure>
 
@@ -450,13 +618,60 @@ kbd{
 <span class="l">    <span class="kw">return</span> <span class="ty">ConsumeConcurrentlyStatus</span>.CONSUME_SUCCESS;</span>
 <span class="l">}</span></pre>
         </div>
-        <p>上线后观察一晚，重复扣减没有再出现。下面是刚贴进来的对比截图：</p>
-        <figure class="img" contenteditable="false">
+        <p class="x-history">上线后观察一晚，重复扣减没有再出现。下面是刚贴进来的对比截图：</p>
+        <figure class="img x-history" contenteditable="false">
           <div class="ph is-uploading">截图占位
             <div class="upl"><span class="spin"></span>上传中</div>
           </div>
         </figure>
       </article>
+
+      <article class="doc v-trash">
+        <h1 class="doc-title">Nginx 配置备忘（旧）</h1>
+        <div class="doc-meta">11月16日删除 · 原位置：工作 / 排查记录</div>
+        <p>这份配置已经合并进《线上接口偶发 504 的定位》，这里留作对照。</p>
+        <div class="codeblock">
+          <div class="code-head">
+            <span class="lang">Nginx</span><span class="lines">6 行</span><span class="sp"></span>
+            <button class="code-btn" data-fold>折叠</button>
+            <button class="code-btn" data-copy><svg class="i"><use href="#i-copy"/></svg><span>复制</span></button>
+          </div>
+          <pre class="code"><span class="l"><span class="kw">location</span> <span class="str">/api/</span> {</span>
+<span class="l">    <span class="fn">proxy_pass</span> <span class="str">http://gateway</span>;</span>
+<span class="l">    <span class="fn">proxy_connect_timeout</span> <span class="ty">5s</span>;</span>
+<span class="l">    <span class="fn">proxy_read_timeout</span> <span class="ty">60s</span>;</span>
+<span class="l">    <span class="fn">proxy_send_timeout</span> <span class="ty">60s</span>;</span>
+<span class="l">}</span></pre>
+        </div>
+        <p>读超时原先是 30 秒，和网关的 60 秒不一致，慢请求会被提前切断。</p>
+      </article>
+
+      <div class="ed-empty v-empty">
+        <p class="big">选择一篇笔记，或新建一篇</p>
+        <p><kbd>⌘K</kbd> 搜索全部笔记</p>
+      </div>
+    </div>
+
+    <aside class="hist v-history">
+      <div class="hist-head">历史版本
+        <button class="icon-btn" data-go="main" title="关闭"><svg class="i"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="hist-list">
+        <div class="hist-day">今天</div>
+        <div class="hist-row"><time>21:04</time><span class="tag">当前</span><span class="n">1,286 字</span></div>
+        <div class="hist-row"><time>20:51</time><span class="n">1,240 字</span></div>
+        <div class="hist-row"><time>20:38</time><span class="n">1,102 字</span></div>
+        <div class="hist-row"><time>20:12</time><span class="n">1,031 字</span></div>
+        <div class="hist-day">昨天</div>
+        <div class="hist-row is-sel"><time>16:42</time><span class="n">968 字</span></div>
+        <div class="hist-row"><time>16:30</time><span class="n">902 字</span></div>
+        <div class="hist-row"><time>10:05</time><span class="n">415 字</span></div>
+        <div class="hist-day">11月16日</div>
+        <div class="hist-row"><time>22:18</time><span class="n">388 字</span></div>
+        <div class="hist-row"><time>21:57</time><span class="n">120 字</span></div>
+      </div>
+      <div class="hist-foot">编辑时每 10 分钟最多留一份，保留最近 100 份</div>
+    </aside>
     </div>
   </main>
 </div>
@@ -474,6 +689,25 @@ kbd{
   </div>
 </div>
 
+<!-- ================= 编辑区浮层 ================= -->
+<div class="seltool" id="seltool" hidden>
+  <button class="b" title="粗体">B</button>
+  <button class="it" title="斜体">I</button>
+  <button class="s" title="删除线">S</button>
+  <button class="c" title="行内代码">&lt;/&gt;</button>
+  <i></i>
+  <button title="链接">链接</button>
+</div>
+
+<div class="toast v-states">
+  <div>
+    <strong>另一台设备修改了这篇笔记</strong>
+    <p>你刚才的内容没有丢，已另存为“RocketMQ 消费重试排查记录（冲突副本 11-19 21:06）”。</p>
+  </div>
+  <button class="btn">查看副本</button>
+  <button class="icon-btn" title="关闭"><svg class="i"><use href="#i-x"/></svg></button>
+</div>
+
 <!-- ================= 手机端 ================= -->
 <div class="stage stage-mobile">
   <div class="phone">
@@ -487,6 +721,19 @@ kbd{
       <button class="fab" title="新建笔记"><svg class="i"><use href="#i-plus"/></svg></button>
     </div></div>
     <p class="phone-cap">列表</p>
+  </div>
+  <div class="phone">
+    <div class="phone-frame"><div class="phone-screen">
+      <header class="m-bar">
+        <button class="icon-btn" title="文件夹"><svg class="i"><use href="#i-menu"/></svg></button>
+        <strong>排查记录</strong>
+        <button class="icon-btn" title="搜索"><svg class="i"><use href="#i-search"/></svg></button>
+      </header>
+      <ul class="notes" id="mNotes2"></ul>
+      <div class="m-dim"></div>
+      <div class="m-drawer" id="mDrawer"></div>
+    </div></div>
+    <p class="phone-cap">文件夹</p>
   </div>
   <div class="phone">
     <div class="phone-frame"><div class="phone-screen">
@@ -522,7 +769,9 @@ kbd{
   </div></div>
   <div class="tw-row"><label>页面</label><div class="seg" data-key="view">
     <button data-v="main">主界面</button><button data-v="focus">专注</button><button data-v="palette">搜索</button>
-    <button data-v="mobile">手机</button><button data-v="login">登录</button>
+    <button data-v="slash">插入菜单</button><button data-v="seltool">格式条</button><button data-v="history">历史版本</button>
+    <button data-v="trash">回收站</button><button data-v="menu">用户菜单</button><button data-v="empty">空状态</button>
+    <button data-v="states">状态提示</button><button data-v="mobile">手机</button><button data-v="login">登录</button>
   </div></div>
   <div class="tw-row"><label>字号</label><div class="seg" data-key="size">
     <button data-v="16">16</button><button data-v="17">17</button><button data-v="18">18</button>
@@ -566,6 +815,11 @@ const listHtml = NOTES.filter(n => n.here).map((n, i) =>
   `<li class="note${i === 0 ? ' is-active' : ''}"><h3>${esc(n.t)}</h3><p>${esc(n.x)}</p><time>${n.d}</time></li>`).join('');
 $('#notes').innerHTML = listHtml;
 $('#mNotes').innerHTML = listHtml;
+$('#mNotes2').innerHTML = listHtml;
+// 手机端抽屉直接复用桌面端的侧栏
+const drawer = $('.side-inner').cloneNode(true);
+$$('[id]', drawer).forEach(n => n.removeAttribute('id'));
+$('#mDrawer').appendChild(drawer);
 $('#notes').addEventListener('click', e => {
   const li = e.target.closest('.note'); if (!li) return;
   $$('#notes .note').forEach(n => n.classList.toggle('is-active', n === li));
@@ -646,6 +900,29 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !pal.hidden) closePal();
 });
 
+// ---------- 选中文字后的格式条 ----------
+const seltool = $('#seltool'), docEl = $('#doc');
+function placeSel() {
+  const s = getSelection();
+  const inDoc = s.rangeCount && !s.isCollapsed && docEl.contains(s.anchorNode) && docEl.isContentEditable && docEl.offsetParent;
+  const r = inDoc ? s.getRangeAt(0).getBoundingClientRect() : null;
+  if (!r || !r.width) { seltool.hidden = true; return; }
+  seltool.hidden = false;
+  const w = seltool.offsetWidth, h = seltool.offsetHeight;
+  seltool.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+  seltool.style.top = Math.max(8, r.top - h - 8) + 'px';
+}
+document.addEventListener('selectionchange', placeSel);
+$('.ed-scroll').addEventListener('scroll', placeSel);
+seltool.addEventListener('mousedown', e => e.preventDefault());
+let demoSel = false;
+function selectDemo() {
+  const node = $('#doc p').firstChild, key = '重复扣减库存', i = node.textContent.indexOf(key);
+  if (i < 0) return;
+  const r = document.createRange(); r.setStart(node, i); r.setEnd(node, i + key.length);
+  const s = getSelection(); s.removeAllRanges(); s.addRange(r); demoSel = true; placeSel();
+}
+
 // ---------- Tweaks 与状态 ----------
 const defaults = {theme: 'paper', view: 'main', size: '17', width: '760', tw: '1'};
 let state = {...defaults};
@@ -662,8 +939,12 @@ function apply() {
   root.dataset.view = state.view;
   root.style.setProperty('--doc-size', state.size + 'px');
   root.style.setProperty('--doc-width', state.width + 'px');
-  $('#app').classList.toggle('is-focus', state.view === 'focus');
+  $('#app').classList.toggle('is-focus', state.view === 'focus' || state.view === 'history');
   if (state.view === 'palette') { if (pal.hidden) openPal('超时'); } else pal.hidden = true;
+  docEl.contentEditable = state.view === 'history' ? 'false' : 'true';
+  if (state.view === 'seltool') requestAnimationFrame(selectDemo);
+  else if (demoSel) { getSelection().removeAllRanges(); demoSel = false; }
+  $$('[data-set-theme]').forEach(b => b.classList.toggle('on', b.dataset.setTheme === state.theme));
   $('#tw').hidden = state.tw !== '1';
   $$('.seg').forEach(seg => $$('button', seg).forEach(b => b.classList.toggle('on', b.dataset.v === state[seg.dataset.key])));
   try { localStorage.setItem('yn-proto', JSON.stringify(state)); } catch (_) {}
@@ -674,6 +955,17 @@ $$('.seg').forEach(seg => seg.addEventListener('click', e => {
 }));
 $('#twToggle').addEventListener('click', () => set('tw', state.tw === '1' ? '0' : '1'));
 $('#toggleSide').addEventListener('click', () => set('view', state.view === 'focus' ? 'main' : 'focus'));
+
+// 界面内的跳转：回收站、历史版本、用户菜单
+$('#navTrash').addEventListener('click', () => set('view', 'trash'));
+$('#navCur').addEventListener('click', () => set('view', 'main'));
+$('#btnHistory').addEventListener('click', () => set('view', 'history'));
+$('#userBtn').addEventListener('click', () => set('view', state.view === 'menu' ? 'main' : 'menu'));
+$$('[data-go]').forEach(b => b.addEventListener('click', () => set('view', b.dataset.go)));
+$$('[data-set-theme]').forEach(b => b.addEventListener('click', () => set('theme', b.dataset.setTheme)));
+document.addEventListener('mousedown', e => {
+  if (state.view === 'menu' && !e.target.closest('#userMenu, #userBtn, .tw, .tw-toggle')) set('view', 'main');
+});
 apply();
 </script>
 </body>
