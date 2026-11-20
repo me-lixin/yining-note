@@ -99,4 +99,59 @@ describe('createAutosave', () => {
 
     as.dispose()
   })
+
+  it('flush waits for in-flight timer save to finish', async () => {
+    let resolveSave!: (n: NoteSnapshot) => void
+    const saveFn = vi.fn(
+      () =>
+        new Promise<NoteSnapshot>((resolve) => {
+          resolveSave = resolve
+        }),
+    )
+    const as = createAutosave({
+      saveFn,
+      getPayload: () => ({
+        id: note.id,
+        title: note.title,
+        content: 'edited',
+        base_version: note.version,
+      }),
+    })
+
+    as.markDirty()
+    await vi.advanceTimersByTimeAsync(1500)
+    expect(saveFn).toHaveBeenCalledTimes(1)
+
+    let flushed = false
+    const flushPromise = as.flush().then(() => {
+      flushed = true
+    })
+    await Promise.resolve()
+    expect(flushed).toBe(false)
+
+    resolveSave({ ...note, version: 2 })
+    await flushPromise
+    expect(flushed).toBe(true)
+
+    as.dispose()
+  })
+
+  it('flush rejects on non-409 save failure and stays dirty', async () => {
+    const saveFn = vi.fn().mockRejectedValue(new Error('network'))
+    const as = createAutosave({
+      saveFn,
+      getPayload: () => ({
+        id: note.id,
+        title: note.title,
+        content: 'edited',
+        base_version: note.version,
+      }),
+    })
+
+    as.markDirty()
+    await expect(as.flush()).rejects.toThrow('network')
+    expect(as.isDirty()).toBe(true)
+
+    as.dispose()
+  })
 })

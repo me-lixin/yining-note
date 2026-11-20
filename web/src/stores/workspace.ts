@@ -52,6 +52,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
       applySaved(snap)
     },
     onConflict: (serverNote) => {
+      if (currentNote.value?.id !== serverNote.id) return
       window.alert('内容在其他设备已更新，将加载服务器版本')
       applyServerNote(serverNote)
     },
@@ -80,27 +81,23 @@ export const useWorkspaceStore = defineStore('workspace', () => {
 
   function applyServerNote(snap: NoteSnapshot) {
     const cur = currentNote.value
-    if (!cur || cur.id !== snap.id) {
-      currentNote.value = {
-        id: snap.id,
-        folder_id: null,
-        title: snap.title,
-        content: snap.content,
-        excerpt: snap.content.slice(0, 120),
-        version: snap.version,
-        created_at: '',
-        updated_at: '',
-      }
-    } else {
-      currentNote.value = {
-        ...cur,
-        title: snap.title,
-        content: snap.content,
-        version: snap.version,
-      }
+    if (!cur || cur.id !== snap.id) return
+    currentNote.value = {
+      ...cur,
+      title: snap.title,
+      content: snap.content,
+      version: snap.version,
     }
     reloadMarkdown.value = snap.content
     applySaved(snap)
+  }
+
+  async function flushOrAlert() {
+    try {
+      await autosave.flush()
+    } catch (e) {
+      window.alert(e instanceof Error ? e.message : '保存失败')
+    }
   }
 
   function clearReloadMarkdown() {
@@ -145,7 +142,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   }
 
   async function selectScope(next: Scope) {
-    await autosave.flush()
+    await flushOrAlert()
     scope.value = next
     currentNote.value = null
     saveStatus.value = 'idle'
@@ -153,7 +150,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   }
 
   async function selectNote(id: string) {
-    await autosave.flush()
+    await flushOrAlert()
     loadingNote.value = true
     error.value = ''
     try {
@@ -175,7 +172,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   }
 
   async function createNote() {
-    await autosave.flush()
+    await flushOrAlert()
     const note = await notesApi.createNote(createFolderId.value)
     await loadNotes()
     currentNote.value = note

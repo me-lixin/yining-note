@@ -70,17 +70,27 @@ export function createAutosave(options: AutosaveOptions): AutosaveController {
     }
   }
 
+  function enqueueSave(): Promise<void> {
+    const job = saveChain.catch(() => undefined).then(() => runSave())
+    // Keep the chain settled so later enqueues can run after a rejection.
+    saveChain = job.then(
+      () => undefined,
+      () => undefined,
+    )
+    return job
+  }
+
   function schedule() {
     if (idleTimer !== null) clearTimeout(idleTimer)
     idleTimer = setTimeout(() => {
       idleTimer = null
-      void runSave()
+      void enqueueSave()
     }, idleMs)
 
     if (maxTimer === null) {
       maxTimer = setTimeout(() => {
         maxTimer = null
-        void runSave()
+        void enqueueSave()
       }, maxWaitMs)
     }
   }
@@ -119,17 +129,13 @@ export function createAutosave(options: AutosaveOptions): AutosaveController {
         pendingDuringSave = false
         options.onConflict?.(e.note)
         setStatus('saved')
-      } else {
-        setStatus('unsaved')
+        return
       }
+      setStatus('unsaved')
+      throw e
     } finally {
       saving = false
     }
-  }
-
-  function enqueueSave(): Promise<void> {
-    saveChain = saveChain.then(() => runSave(), () => runSave())
-    return saveChain
   }
 
   return {
