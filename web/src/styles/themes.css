@@ -1,0 +1,147 @@
+@import "tailwindcss";
+
+:root {
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", STSong, serif;
+  --font-mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+  --doc-size: 17px;
+  --doc-width: 760px;
+}
+
+[data-theme="paper"] {
+  color-scheme: light;
+  --bg: #FBF9F4;
+  --bg-side: #F3EFE6;
+  --bg-list: #F7F4EC;
+  --surface: #FFFDF8;
+  --text: #26221C;
+  --text-2: #6E675B;
+  --text-3: #A69E8F;
+  --line: #E5DFD0;
+  --line-soft: #EEE9DC;
+  --accent: #B5402A;
+  --accent-soft: rgba(181, 64, 42, 0.10);
+  --on-accent: #FFF9F2;
+  --btn-bg: #26221C;
+  --btn-text: #FBF9F4;
+  --sel: rgba(38, 34, 28, 0.065);
+  --hover: rgba(38, 34, 28, 0.04);
+  --code-bg: #F2EEE4;
+  --code-line: #E5DFD0;
+  --syn-kw: #A23B25;
+  --syn-str: #5E7A34;
+  --syn-com: #A69E8F;
+  --syn-fn: #2D5F8B;
+  --syn-type: #7A5A1E;
+  --syn-ann: #8A4F7D;
+  --radius: 3px;
+  --radius-lg: 4px;
+  --font-ui: var(--font-sans);
+  --font-title: var(--font-serif);
+  --font-doc: var(--font-serif);
+  --font-meta: var(--font-sans);
+  --title-weight: 700;
+  --shadow-pop: 0 18px 50px -12px rgba(60, 45, 20, 0.28), 0 0 0 1px rgba(60, 45, 20, 0.09);
+}
+
+[data-theme="graphite"] {
+  color-scheme: dark;
+  --bg: #1B1B1A;
+  --bg-side: #141413;
+  --bg-list: #181817;
+  --surface: #222221;
+  --text: #EAE8E3;
+  --text-2: #A19F98;
+  --text-3: #6A6862;
+  --line: #2C2C2A;
+  --line-soft: #242423;
+  --accent: #E2A75C;
+  --accent-soft: rgba(226, 167, 92, 0.14);
+  --on-accent: #1B1B1A;
+  --btn-bg: #E2A75C;
+  --btn-text: #1B1B1A;
+  --sel: rgba(255, 255, 255, 0.075);
+  --hover: rgba(255, 255, 255, 0.04);
+  --code-bg: #131312;
+  --code-line: #2C2C2A;
+  --syn-kw: #DB9070;
+  --syn-str: #A8BF8B;
+  --syn-com: #6A6862;
+  --syn-fn: #8DB3D8;
+  --syn-type: #D8BF7C;
+  --syn-ann: #C2A7D8;
+  --radius: 6px;
+  --radius-lg: 10px;
+  --font-ui: var(--font-sans);
+  --font-title: var(--font-sans);
+  --font-doc: var(--font-sans);
+  --font-meta: var(--font-mono);
+  --title-weight: 600;
+  --shadow-pop: 0 24px 60px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.09);
+}
+
+[data-theme="celadon"] {
+  color-scheme: light;
+  --bg: #FFFFFF;
+  --bg-side: #F1F5F3;
+  --bg-list: #F8FAF9;
+  --surface: #FFFFFF;
+  --text: #1E2925;
+  --text-2: #5C6A65;
+  --text-3: #9AA7A2;
+  --line: #E2E8E5;
+  --line-soft: #EDF1EF;
+  --accent: #2E7C6A;
+  --accent-soft: #E2F0EC;
+  --on-accent: #FFFFFF;
+  --btn-bg: #2E7C6A;
+  --btn-text: #FFFFFF;
+  --sel: #E2F0EC;
+  --hover: rgba(30, 41, 37, 0.045);
+  --code-bg: #F4F7F6;
+  --code-line: #E2E8E5;
+  --syn-kw: #2E7C6A;
+  --syn-str: #B4552D;
+  --syn-com: #9AA7A2;
+  --syn-fn: #3A61AE;
+  --syn-type: #8A6A1F;
+  --syn-ann: #7B50A3;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --font-ui: var(--font-sans);
+  --font-title: var(--font-sans);
+  --font-doc: var(--font-sans);
+  --font-meta: var(--font-sans);
+  --title-weight: 650;
+  --shadow-pop: 0 20px 50px -14px rgba(30, 60, 50, 0.26), 0 0 0 1px rgba(30, 60, 50, 0.08);
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
