@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { ImageTooLargeError, uploadImage } from '@/api/files'
 import NoteEditor from '@/components/NoteEditor.vue'
 import { useWorkspaceStore } from '@/stores/workspace'
 
@@ -56,27 +57,15 @@ async function onCreateNote() {
   }
 }
 
-/** Temporary until Task 10 adds compression + files.ts */
 async function uploadFile(file: File): Promise<string> {
-  const form = new FormData()
-  form.append('file', file)
-  const res = await fetch('/api/files', {
-    method: 'POST',
-    body: form,
-    credentials: 'include',
-  })
-  if (!res.ok) {
-    let message = '上传失败'
-    try {
-      const body = (await res.json()) as { message?: string }
-      if (body.message) message = body.message
-    } catch {
-      // ignore
+  try {
+    return await uploadImage(file)
+  } catch (e) {
+    if (e instanceof ImageTooLargeError) {
+      window.alert(e.message)
     }
-    throw new Error(message)
+    throw e
   }
-  const data = (await res.json()) as { url: string }
-  return data.url
 }
 
 function onUserEdit() {
