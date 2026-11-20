@@ -40,3 +40,42 @@ class FolderOut(BaseModel):
     updated_at: datetime
 
     model_config = {"from_attributes": True}
+
+
+class NoteCreate(BaseModel):
+    folder_id: str | None = None
+
+
+class NoteUpdate(BaseModel):
+    title: str
+    content: str
+    base_version: int
+
+
+class NoteMove(BaseModel):
+    folder_id: str | None = None
+
+
+class NoteOut(BaseModel):
+    id: str
+    folder_id: str | None
+    title: str
+    content: str
+    excerpt: str
+    version: int
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class NoteListItem(BaseModel):
+    id: str
+    folder_id: str | None
+    title: str
+    excerpt: str
+    version: int
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = {"from_attributes": True}

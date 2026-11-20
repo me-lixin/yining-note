@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
 from app.deps import AuthError, error_response
-from app.routers import auth, folders
+from app.routers import auth, folders, notes
 
 app = FastAPI(title="yining-note")
 settings = get_settings()
@@ -17,6 +17,7 @@ app.add_middleware(
 
 app.include_router(auth.router)
 app.include_router(folders.router)
+app.include_router(notes.router)
 
 
 @app.exception_handler(AuthError)
