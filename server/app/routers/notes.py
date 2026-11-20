@@ -120,19 +120,31 @@ def update_note(
     if len(body.content.encode("utf-8")) > CONTENT_MAX_BYTES:
         return error_response(413, "payload_too_large", "Content exceeds 5MB limit")
 
-    note = _get_owned_note(db, user.id, note_id, include_deleted=True)
-    if note is None:
-        return error_response(404, "not_found", "Note not found")
-
-    if note.deleted_at is not None or note.version != body.base_version:
+    excerpt = make_excerpt(body.content)
+    result = db.execute(
+        update(Note)
+        .where(
+            Note.id == note_id,
+            Note.user_id == user.id,
+            Note.version == body.base_version,
+            Note.deleted_at.is_(None),
+        )
+        .values(
+            title=body.title,
+            content=body.content,
+            excerpt=excerpt,
+            version=body.base_version + 1,
+        )
+    )
+    if result.rowcount == 0:
+        note = _get_owned_note(db, user.id, note_id, include_deleted=True)
+        if note is None:
+            return error_response(404, "not_found", "Note not found")
         return _conflict_response(note)
 
-    note.title = body.title
-    note.content = body.content
-    note.excerpt = make_excerpt(body.content)
-    note.version = note.version + 1
     db.commit()
-    db.refresh(note)
+    note = _get_owned_note(db, user.id, note_id)
+    assert note is not None
     return _note_out(note)
 
 

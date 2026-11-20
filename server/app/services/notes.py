@@ -25,4 +25,4 @@ def make_excerpt(markdown: str) -> str:
         non_ws += 1
         if non_ws >= 120:
             break
-    return "".join(result).strip()
+    return "".join(result).strip()[:200]

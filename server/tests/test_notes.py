@@ -52,6 +52,16 @@ def test_make_excerpt_strips_link_markup():
     assert "[" not in make_excerpt("See [link](https://example.com) here")
 
 
+def test_make_excerpt_caps_at_200_chars_for_sparse_text():
+    # 120 single letters separated by spaces → ~239 chars before cap
+    sparse = " ".join(["x"] * 120)
+    uncapped_len = len(sparse)  # 239
+    assert uncapped_len > 200
+    excerpt = make_excerpt(sparse)
+    assert len(excerpt) <= 200
+    assert len([c for c in excerpt if not c.isspace()]) <= 120
+
+
 # --- API auth ---
 
 
