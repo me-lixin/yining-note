@@ -3,5 +3,14 @@ import { RouterView } from 'vue-router'
 </script>
 
 <template>
-  <RouterView />
+  <div class="root">
+    <RouterView />
+  </div>
 </template>
+
+<style scoped>
+.root {
+  height: 100%;
+  overflow: hidden;
+}
+</style>
