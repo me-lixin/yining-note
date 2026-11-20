@@ -5,3 +5,14 @@ prototypes/editor/dist/
 prototypes/editor/report/
 prototypes/editor/.uploads/
 prototypes/editor/samples/real/
+
+# stage 1
+server/.venv/
+server/**/__pycache__/
+server/.pytest_cache/
+server/data/
+web/node_modules/
+web/dist/
+deploy/.env
+.DS_Store
+
