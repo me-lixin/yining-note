@@ -14,5 +14,6 @@ server/data/
 web/node_modules/
 web/dist/
 deploy/.env
+deploy/data/
 .DS_Store
 
