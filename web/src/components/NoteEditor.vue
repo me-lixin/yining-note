@@ -14,14 +14,21 @@ const emit = defineEmits<{
 
 const root = ref<HTMLElement | null>(null)
 let editor: MilkdownEditor | null = null
+let cancelled = false
 
 onMounted(async () => {
   if (!root.value) return
-  editor = await createMilkdown({
+  cancelled = false
+  const created = await createMilkdown({
     root: root.value,
     upload: props.upload,
     defaultValue: props.markdown,
   })
+  if (cancelled) {
+    created.destroy()
+    return
+  }
+  editor = created
   editor.setReadonly(props.readonly)
   editor.onUserEdit(() => emit('userEdit'))
 })
@@ -34,6 +41,7 @@ watch(
 )
 
 onBeforeUnmount(() => {
+  cancelled = true
   editor?.destroy()
   editor = null
 })

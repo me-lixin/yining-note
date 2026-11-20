@@ -110,9 +110,9 @@ export async function createMilkdown(options: {
     },
   }
 
-  if (defaultValue) {
-    api.setMarkdown(defaultValue)
-  }
+  // Always run setMarkdown so loading + empty-tr digests Crepe trailing paragraph,
+  // including empty notes (otherwise open marks dirty).
+  api.setMarkdown(defaultValue)
 
   return api
 }
