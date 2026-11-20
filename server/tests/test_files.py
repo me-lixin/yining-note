@@ -283,3 +283,14 @@ def test_sniff_ignores_declared_type(client, user):
     _login(client, user)
     r = _upload(client, SVG_BYTES, "fake.png", "image/png")
     assert r.status_code == 400
+
+
+def test_upload_then_get_same_bytes(client, user):
+    _login(client, user)
+    up = _upload(client, PNG_1X1, "shot.png", "image/png")
+    assert up.status_code == 200
+    url = up.json()["url"]
+    assert URL_RE.match(url)
+    got = client.get(url)
+    assert got.status_code == 200
+    assert got.content == PNG_1X1

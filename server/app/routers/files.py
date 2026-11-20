@@ -3,10 +3,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, UploadFile
-from sqlalchemy.orm import Session as DbSession
 
 from app.config import Settings, get_settings
-from app.db import get_db
 from app.deps import error_response, get_current_user
 from app.models import User
 
@@ -34,7 +32,6 @@ def _sniff_image(data: bytes) -> str | None:
 async def upload_file(
     file: UploadFile = File(...),
     _user: User = Depends(get_current_user),
-    _db: DbSession = Depends(get_db),
     settings: Settings = Depends(get_settings),
 ):
     data = await file.read()

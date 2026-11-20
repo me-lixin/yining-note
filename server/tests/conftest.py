@@ -6,7 +6,7 @@ from sqlalchemy.pool import StaticPool
 
 from app.config import Settings, get_settings
 from app.db import Base, get_db
-from app.main import app
+from app.main import app, mount_upload_files
 from app.models import User
 from app.security import hash_password
 
@@ -60,6 +60,7 @@ def client(settings, db_session):
 
     app.dependency_overrides[get_settings] = override_get_settings
     app.dependency_overrides[get_db] = override_get_db
+    mount_upload_files(settings.upload_dir)
 
     # Reset in-memory lockout between tests
     from app import security
@@ -70,6 +71,7 @@ def client(settings, db_session):
         yield test_client
 
     app.dependency_overrides.clear()
+    mount_upload_files(get_settings().upload_dir)
 
 
 @pytest.fixture()
