@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from pydantic import BaseModel
 
 
@@ -17,3 +19,24 @@ class UserOut(BaseModel):
 class ErrorBody(BaseModel):
     code: str
     message: str
+
+
+class FolderCreate(BaseModel):
+    name: str
+    parent_id: str | None = None
+
+
+class FolderUpdate(BaseModel):
+    name: str | None = None
+    parent_id: str | None = None
+
+
+class FolderOut(BaseModel):
+    id: str
+    parent_id: str | None
+    name: str
+    note_count: int
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = {"from_attributes": True}
