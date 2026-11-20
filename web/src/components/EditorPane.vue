@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import NoteEditor from '@/components/NoteEditor.vue'
 import { useWorkspaceStore } from '@/stores/workspace'
 
 const workspace = useWorkspaceStore()
+const editorRef = ref<InstanceType<typeof NoteEditor> | null>(null)
 
 const statusText = computed(() => {
   switch (workspace.saveStatus) {
@@ -23,6 +25,34 @@ async function onCreateNote() {
   } catch (e) {
     window.alert(e instanceof Error ? e.message : '创建失败')
   }
+}
+
+/** Temporary until Task 10 adds compression + files.ts */
+async function uploadFile(file: File): Promise<string> {
+  const form = new FormData()
+  form.append('file', file)
+  const res = await fetch('/api/files', {
+    method: 'POST',
+    body: form,
+    credentials: 'include',
+  })
+  if (!res.ok) {
+    let message = '上传失败'
+    try {
+      const body = (await res.json()) as { message?: string }
+      if (body.message) message = body.message
+    } catch {
+      // ignore
+    }
+    throw new Error(message)
+  }
+  const data = (await res.json()) as { url: string }
+  return data.url
+}
+
+function onUserEdit() {
+  const md = editorRef.value?.getMarkdown() ?? ''
+  workspace.setContent(md)
 }
 </script>
 
@@ -51,11 +81,13 @@ async function onCreateNote() {
           placeholder="无标题"
           @input="workspace.setTitle(($event.target as HTMLInputElement).value)"
         />
-        <textarea
-          class="doc-body"
-          :value="workspace.currentNote.content"
-          placeholder="开始写作…"
-          @input="workspace.setContent(($event.target as HTMLTextAreaElement).value)"
+        <NoteEditor
+          :key="workspace.currentNote.id"
+          ref="editorRef"
+          :markdown="workspace.currentNote.content"
+          :readonly="false"
+          :upload="uploadFile"
+          @user-edit="onUserEdit"
         />
       </article>
     </div>
@@ -164,20 +196,5 @@ async function onCreateNote() {
 
 .doc-title::placeholder {
   color: var(--text-3);
-}
-
-.doc-body {
-  display: block;
-  width: 100%;
-  min-height: 50vh;
-  border: 0;
-  outline: none;
-  resize: vertical;
-  background: transparent;
-  color: var(--text);
-  font-family: var(--font-doc);
-  font-size: var(--doc-size);
-  line-height: 1.7;
-  padding: 0;
 }
 </style>

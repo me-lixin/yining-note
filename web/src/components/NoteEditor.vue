@@ -1,0 +1,93 @@
+<script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { createMilkdown, type MilkdownEditor, type MilkdownUpload } from '@/editor/createMilkdown'
+
+const props = defineProps<{
+  markdown: string
+  readonly: boolean
+  upload: MilkdownUpload
+}>()
+
+const emit = defineEmits<{
+  userEdit: []
+}>()
+
+const root = ref<HTMLElement | null>(null)
+let editor: MilkdownEditor | null = null
+
+onMounted(async () => {
+  if (!root.value) return
+  editor = await createMilkdown({
+    root: root.value,
+    upload: props.upload,
+    defaultValue: props.markdown,
+  })
+  editor.setReadonly(props.readonly)
+  editor.onUserEdit(() => emit('userEdit'))
+})
+
+watch(
+  () => props.readonly,
+  (value) => {
+    editor?.setReadonly(value)
+  },
+)
+
+onBeforeUnmount(() => {
+  editor?.destroy()
+  editor = null
+})
+
+function getMarkdown(): string {
+  return editor?.getMarkdown() ?? props.markdown
+}
+
+function setMarkdown(md: string): void {
+  editor?.setMarkdown(md)
+}
+
+defineExpose({ getMarkdown, setMarkdown })
+</script>
+
+<template>
+  <div ref="root" class="note-editor" />
+</template>
+
+<style scoped>
+.note-editor {
+  min-height: 50vh;
+  font-family: var(--font-doc);
+  font-size: var(--doc-size);
+  line-height: 1.7;
+  color: var(--text);
+}
+
+.note-editor :deep(.milkdown) {
+  outline: none;
+}
+
+.note-editor :deep(.ProseMirror) {
+  outline: none;
+  min-height: 40vh;
+  padding: 0;
+}
+</style>
+
+<style>
+.upload-preview img {
+  max-width: 100%;
+  opacity: 0.6;
+  border-radius: 6px;
+}
+
+.upload-preview.is-failed img {
+  outline: 2px solid #b4412f;
+}
+
+.upload-preview.is-failed::after {
+  content: '上传失败';
+  margin-left: 8px;
+  font-size: 12px;
+  color: #b4412f;
+}
+</style>
