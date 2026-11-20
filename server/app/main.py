@@ -1,12 +1,14 @@
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app.config import get_settings
 from app.deps import AuthError, error_response
-from app.routers import auth, folders, notes
+from app.routers import auth, files, folders, notes
 
 app = FastAPI(title="yining-note")
 settings = get_settings()
+settings.upload_dir.mkdir(parents=True, exist_ok=True)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
@@ -18,6 +20,8 @@ app.add_middleware(
 app.include_router(auth.router)
 app.include_router(folders.router)
 app.include_router(notes.router)
+app.include_router(files.router)
+app.mount("/files", StaticFiles(directory=str(settings.upload_dir)), name="files")
 
 
 @app.exception_handler(AuthError)
