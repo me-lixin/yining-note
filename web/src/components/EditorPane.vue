@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import NoteEditor from '@/components/NoteEditor.vue'
 import { useWorkspaceStore } from '@/stores/workspace'
 
@@ -17,6 +17,35 @@ const statusText = computed(() => {
     default:
       return '—'
   }
+})
+
+watch(
+  () => workspace.reloadMarkdown,
+  (md) => {
+    if (md === null) return
+    editorRef.value?.setMarkdown(md)
+    workspace.clearReloadMarkdown()
+  },
+)
+
+function onVisibilityChange() {
+  if (document.visibilityState === 'hidden') {
+    void workspace.flushSave()
+  }
+}
+
+function onBeforeUnload() {
+  void workspace.flushSave()
+}
+
+onMounted(() => {
+  document.addEventListener('visibilitychange', onVisibilityChange)
+  window.addEventListener('beforeunload', onBeforeUnload)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('visibilitychange', onVisibilityChange)
+  window.removeEventListener('beforeunload', onBeforeUnload)
 })
 
 async function onCreateNote() {
