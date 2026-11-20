@@ -76,7 +76,13 @@ def logout(
             db.delete(session)
             db.commit()
 
-    response.delete_cookie(key=settings.cookie_name, path="/")
+    response.delete_cookie(
+        key=settings.cookie_name,
+        path="/",
+        secure=settings.cookie_secure,
+        httponly=True,
+        samesite="lax",
+    )
 
 
 @router.get("/me", response_model=UserOut)

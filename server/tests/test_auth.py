@@ -29,6 +29,18 @@ def test_logout(client, user):
     assert client.get("/api/auth/me").status_code == 401
 
 
+def test_logout_clears_secure_cookie(client, user, settings):
+    settings.cookie_secure = True
+    client.post("/api/auth/login", json={"username": user.username, "password": "secret123"})
+    r = client.post("/api/auth/logout")
+    assert r.status_code == 204
+    set_cookie = "; ".join(r.headers.get_list("set-cookie"))
+    assert "yn_session=" in set_cookie
+    assert "Secure" in set_cookie
+    assert "HttpOnly" in set_cookie
+    assert "SameSite=lax" in set_cookie or "SameSite=Lax" in set_cookie
+
+
 def test_me_accepts_bearer(client, user):
     r = client.post("/api/auth/login", json={"username": user.username, "password": "secret123"})
     assert r.status_code == 204
