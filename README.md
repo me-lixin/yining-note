@@ -61,7 +61,7 @@ pnpm install
 pnpm dev --host 127.0.0.1 --port 5173
 ```
 
-浏览器打开：http://127.0.0.1:5173/
+浏览器打开：http://47.93.86.248:26118/
 
 更多检查命令见 [DEVELOPMENT.md](./DEVELOPMENT.md)。
 
