@@ -1,3 +1,5 @@
+import { getClientId } from '@/sync/clientId'
+
 export class ApiError extends Error {
   code: string
   status: number
@@ -14,6 +16,9 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers)
   if (init.body !== undefined && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json')
+  }
+  if (!headers.has('X-Client-Id')) {
+    headers.set('X-Client-Id', getClientId())
   }
 
   const res = await fetch(path, {

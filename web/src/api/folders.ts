@@ -19,3 +19,17 @@ export function createFolder(name: string, parentId: string | null = null): Prom
     body: JSON.stringify({ name, parent_id: parentId }),
   })
 }
+
+export function updateFolder(
+  id: string,
+  body: { name?: string; parent_id?: string | null },
+): Promise<Folder> {
+  return api<Folder>(`/api/folders/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(body),
+  })
+}
+
+export function deleteFolder(id: string): Promise<void> {
+  return api<void>(`/api/folders/${id}`, { method: 'DELETE' })
+}

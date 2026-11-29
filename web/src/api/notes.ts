@@ -1,4 +1,5 @@
 import { api, ApiError } from './client'
+import { getClientId } from '@/sync/clientId'
 import { VersionConflictError } from '@/sync/autosave'
 
 export interface NoteListItem {
@@ -25,6 +26,20 @@ export function listNotes(folder: NotesFolderScope = 'all', offset = 0): Promise
   return api<NoteListItem[]>(`/api/notes?${params}`)
 }
 
+/** Fetch all pages (server page size is 100). */
+export async function listAllNotes(folder: NotesFolderScope = 'all'): Promise<NoteListItem[]> {
+  const pageSize = 100
+  const all: NoteListItem[] = []
+  let offset = 0
+  for (;;) {
+    const page = await listNotes(folder, offset)
+    all.push(...page)
+    if (page.length < pageSize) break
+    offset += pageSize
+  }
+  return all
+}
+
 export function getNote(id: string): Promise<Note> {
   return api<Note>(`/api/notes/${id}`)
 }
@@ -36,13 +51,27 @@ export function createNote(folderId: string | null = null): Promise<Note> {
   })
 }
 
+export function deleteNote(id: string): Promise<void> {
+  return api<void>(`/api/notes/${id}`, { method: 'DELETE' })
+}
+
+export function moveNote(id: string, folderId: string | null): Promise<Note> {
+  return api<Note>(`/api/notes/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ folder_id: folderId }),
+  })
+}
+
 export async function updateNote(
   id: string,
   body: { title: string; content: string; base_version: number },
 ): Promise<Note> {
   const res = await fetch(`/api/notes/${id}`, {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Client-Id': getClientId(),
+    },
     credentials: 'include',
     body: JSON.stringify(body),
   })

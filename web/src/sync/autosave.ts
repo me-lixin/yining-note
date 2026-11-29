@@ -115,6 +115,7 @@ export function createAutosave(options: AutosaveOptions): AutosaveController {
     try {
       const saved = await options.saveFn(payload)
       options.onSaved?.(saved)
+      retryIndex = 0
       dirty = pendingDuringSave
       pendingDuringSave = false
       if (dirty) {
@@ -132,10 +133,35 @@ export function createAutosave(options: AutosaveOptions): AutosaveController {
         return
       }
       setStatus('unsaved')
+      // Network / server errors: keep dirty and retry with backoff.
+      scheduleRetry()
       throw e
     } finally {
       saving = false
     }
+  }
+
+  const retryDelays = [2000, 5000, 15000, 30000]
+  let retryIndex = 0
+  let retryTimer: ReturnType<typeof setTimeout> | null = null
+
+  function scheduleRetry() {
+    if (retryTimer !== null) return
+    const delay = retryDelays[Math.min(retryIndex, retryDelays.length - 1)]!
+    retryIndex += 1
+    retryTimer = setTimeout(() => {
+      retryTimer = null
+      void enqueueSave()
+    }, delay)
+  }
+
+  function onOnline() {
+    retryIndex = 0
+    if (dirty) void enqueueSave()
+  }
+
+  if (typeof window !== 'undefined') {
+    window.addEventListener('online', onOnline)
   }
 
   return {
@@ -163,6 +189,10 @@ export function createAutosave(options: AutosaveOptions): AutosaveController {
 
     dispose() {
       clearTimers()
+      if (retryTimer !== null) clearTimeout(retryTimer)
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('online', onOnline)
+      }
       dirty = false
       pendingDuringSave = false
     },

@@ -1,0 +1,166 @@
+/* Prototype body styles — system default writing pack */
+
+html[data-writing-style='default'] .note-editor .milkdown {
+  font-family: var(--font-doc);
+  font-size: var(--doc-size);
+  line-height: 1.85;
+}
+
+html[data-writing-style='default'] .note-editor .milkdown .ProseMirror h1,
+html[data-writing-style='default'] .note-editor .milkdown .ProseMirror h2,
+html[data-writing-style='default'] .note-editor .milkdown .ProseMirror h3,
+html[data-writing-style='default'] .note-editor .milkdown .ProseMirror h4,
+html[data-writing-style='default'] .note-editor .milkdown .ProseMirror h5,
+html[data-writing-style='default'] .note-editor .milkdown .ProseMirror h6 {
+  font-family: var(--font-title);
+  font-weight: var(--title-weight);
+  color: var(--text);
+  line-height: 1.4;
+}
+
+html[data-writing-style='default'] .note-editor .milkdown .ProseMirror h1 {
+  margin: 1.6em 0 0.6em;
+  font-size: 1.6em;
+}
+
+html[data-writing-style='default'] .note-editor .milkdown .ProseMirror h2 {
+  margin: 2.2em 0 0.7em;
+  font-size: 1.38em;
+}
+
+html[data-writing-style='default'] .note-editor .milkdown .ProseMirror h3 {
+  margin: 1.8em 0 0.6em;
+  font-size: 1.16em;
+}
+
+html[data-writing-style='default'] .note-editor .milkdown .ProseMirror p {
+  margin: 0 0 1.1em;
+}
+
+html[data-writing-style='default'] .note-editor .milkdown .ProseMirror blockquote {
+  margin: 1.5em 0;
+  padding: 0.1em 0 0.1em 1.1em;
+  border-left: 2px solid var(--text-3);
+  color: var(--text-2);
+}
+
+html[data-writing-style='default'] .note-editor .milkdown .ProseMirror blockquote p {
+  margin: 0;
+}
+
+html[data-writing-style='default'] .note-editor .milkdown .ProseMirror hr {
+  margin: 2em 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+html[data-writing-style='default'] .note-editor .milkdown .ProseMirror code {
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  padding: 0.15em 0.42em;
+  margin: 0 0.1em;
+  border-radius: 4px;
+  background: var(--code-bg);
+  border: 1px solid var(--code-line);
+  color: var(--text);
+}
+
+html[data-writing-style='default'] .note-editor .milkdown .ProseMirror ::selection,
+html[data-writing-style='default'] .note-editor .milkdown .ProseMirror *::selection {
+  background: var(--accent-soft);
+}
+
+html[data-writing-style='default'] .note-editor .milkdown .milkdown-list-item-block {
+  margin: 0 0 0.15em;
+}
+
+html[data-writing-style='default'] .note-editor .milkdown .milkdown-list-item-block li .label-wrapper {
+  color: var(--text-2) !important;
+}
+
+html[data-writing-style='default'] .note-editor .milkdown .milkdown-list-item-block li .label-wrapper .label {
+  font-family: var(--font-meta);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.95em;
+  color: var(--text-2);
+}
+
+html[data-writing-style='default'] .note-editor .milkdown .milkdown-list-item-block li .label-wrapper svg {
+  fill: var(--text-2) !important;
+}
+
+html[data-writing-style='default'] .note-editor .milkdown .milkdown-list-item-block li .label-wrapper .checked svg {
+  fill: var(--accent) !important;
+}
+
+html[data-writing-style='default'] .note-editor .milkdown .ProseMirror ul:not([data-task]) {
+  list-style: disc;
+  margin: 0 0 1.1em;
+  padding-left: 1.5em;
+}
+
+html[data-writing-style='default'] .note-editor .milkdown .ProseMirror ol {
+  list-style: decimal;
+  margin: 0 0 1.1em;
+  padding-left: 1.5em;
+}
+
+html[data-writing-style='default'] .note-editor .milkdown .ProseMirror li::marker {
+  color: var(--text-2);
+}
+
+html[data-writing-style='default'] .note-editor .milkdown .milkdown-table-block {
+  margin: 1.4em 0;
+  width: 100%;
+  overflow-x: auto;
+}
+
+html[data-writing-style='default'] .note-editor .milkdown .milkdown-table-block table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.94em;
+}
+
+html[data-writing-style='default'] .note-editor .milkdown .milkdown-table-block th,
+html[data-writing-style='default'] .note-editor .milkdown .milkdown-table-block td {
+  border: 1px solid var(--line) !important;
+  padding: 0.5em 0.8em !important;
+  text-align: left;
+  background: var(--bg);
+  min-width: 3em;
+}
+
+html[data-writing-style='default'] .note-editor .milkdown .milkdown-table-block th {
+  background: var(--bg-list) !important;
+  font-weight: 600;
+  color: var(--text);
+}
+
+html[data-writing-style='default'] .note-editor .milkdown .milkdown-code-block {
+  margin: 1.6em 0 !important;
+  padding: 0 !important;
+  border: 1px solid var(--code-line);
+  border-radius: var(--radius-lg);
+  background: var(--code-bg) !important;
+  overflow: hidden;
+}
+
+html[data-writing-style='default'] .note-editor .milkdown .milkdown-code-block .cm-editor,
+html[data-writing-style='default'] .note-editor .milkdown .milkdown-code-block .cm-gutters,
+html[data-writing-style='default'] .note-editor .milkdown .milkdown-code-block .cm-scroller {
+  background: var(--code-bg) !important;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.75;
+}
+
+html[data-writing-style='default'] .note-editor .milkdown .milkdown-code-block .cm-gutters {
+  border-right: 1px solid var(--code-line) !important;
+  color: var(--text-3);
+}
+
+html[data-writing-style='default'] .note-editor .milkdown .ProseMirror img {
+  max-width: 100%;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+}

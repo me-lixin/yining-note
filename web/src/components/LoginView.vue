@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { ApiError } from '@/api/client'
-import { applyTheme, getStoredTheme, type ThemeId } from '@/theme'
+import UiIcon from '@/components/UiIcon.vue'
 
 const auth = useAuthStore()
 const router = useRouter()
@@ -14,18 +14,6 @@ const password = ref('')
 const showPassword = ref(false)
 const loading = ref(false)
 const error = ref('')
-const theme = ref<ThemeId>(getStoredTheme())
-
-const themes: { id: ThemeId; label: string }[] = [
-  { id: 'paper', label: '纸墨' },
-  { id: 'graphite', label: '石墨' },
-  { id: 'celadon', label: '青瓷' },
-]
-
-function setTheme(id: ThemeId) {
-  theme.value = id
-  applyTheme(id)
-}
 
 async function onSubmit() {
   error.value = ''
@@ -47,10 +35,10 @@ async function onSubmit() {
 </script>
 
 <template>
-  <div class="login-page">
-    <form class="login-card" @submit.prevent="onSubmit">
-      <h1 class="brand">肄宁笔记</h1>
-      <p class="hint">登录后继续写作</p>
+  <div class="stage-login">
+    <form class="login" @submit.prevent="onSubmit">
+      <h1>肄宁笔记</h1>
+      <p>登录后继续写作</p>
 
       <label class="field">
         <span>用户名</span>
@@ -59,7 +47,7 @@ async function onSubmit() {
 
       <label class="field">
         <span>密码</span>
-        <div class="password-row">
+        <div class="pw">
           <input
             v-model="password"
             :type="showPassword ? 'text' : 'password'"
@@ -67,148 +55,110 @@ async function onSubmit() {
             autocomplete="current-password"
             required
           />
-          <button type="button" class="toggle" @click="showPassword = !showPassword">
-            {{ showPassword ? '隐藏' : '显示' }}
+          <button
+            type="button"
+            class="icon-btn pw-toggle"
+            :title="showPassword ? '隐藏密码' : '显示密码'"
+            @click="showPassword = !showPassword"
+          >
+            <UiIcon :name="showPassword ? 'eye-off' : 'eye'" />
           </button>
         </div>
       </label>
 
       <p v-if="error" class="error" role="alert">{{ error }}</p>
 
-      <button type="submit" class="submit" :disabled="loading">
+      <button type="submit" class="btn-primary" :disabled="loading">
         {{ loading ? '登录中…' : '登录' }}
       </button>
-
-      <div class="themes" aria-label="主题">
-        <button
-          v-for="t in themes"
-          :key="t.id"
-          type="button"
-          class="theme-btn"
-          :class="{ active: theme === t.id }"
-          @click="setTheme(t.id)"
-        >
-          {{ t.label }}
-        </button>
-      </div>
+      <small>暂未开放注册</small>
     </form>
   </div>
 </template>
 
 <style scoped>
-.login-page {
-  min-height: 100%;
+.stage-login {
+  height: 100%;
   display: grid;
   place-items: center;
-  padding: 24px;
-  background: var(--bg);
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
 }
 
-.login-card {
-  width: min(100%, 360px);
-  padding: 32px 28px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-pop);
+.login {
+  width: 320px;
+  margin-top: -6vh;
 }
 
-.brand {
-  margin: 0;
+.login h1 {
+  margin: 0 0 6px;
   font-family: var(--font-title);
+  font-size: 34px;
   font-weight: var(--title-weight);
-  font-size: 28px;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
 }
 
-.hint {
-  margin: 8px 0 24px;
+.login > p {
+  margin: 0 0 36px;
   color: var(--text-2);
 }
 
 .field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-bottom: 14px;
+  display: block;
+  margin-bottom: 16px;
+}
+
+.field span {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
   color: var(--text-2);
-  font-size: 13px;
 }
 
 .field input {
   width: 100%;
-  box-sizing: border-box;
-  padding: 10px 12px;
+  height: 44px;
+  padding: 0 14px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--bg);
+  background: var(--surface);
   color: var(--text);
   font: inherit;
+  font-size: 15px;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-.password-row {
-  display: flex;
-  gap: 8px;
-  align-items: center;
+.field input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
-.password-row input {
-  flex: 1;
+.pw {
+  position: relative;
 }
 
-.toggle {
-  flex: none;
-  padding: 8px 10px;
-  color: var(--text-2);
-  border-radius: var(--radius);
+.pw input {
+  padding-right: 46px;
 }
 
-.toggle:hover {
-  background: var(--hover);
+.pw-toggle {
+  position: absolute;
+  right: 7px;
+  top: 7px;
 }
 
 .error {
-  margin: 0 0 12px;
+  margin: 0 0 8px;
   color: var(--accent);
   font-size: 13px;
 }
 
-.submit {
-  width: 100%;
-  margin-top: 4px;
-  padding: 11px 14px;
-  border-radius: var(--radius);
-  background: var(--btn-bg);
-  color: var(--btn-text);
-  font-weight: 600;
-}
-
-.submit:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.themes {
-  display: flex;
-  gap: 8px;
-  justify-content: center;
-  margin-top: 20px;
-}
-
-.theme-btn {
-  padding: 6px 10px;
-  border-radius: var(--radius);
-  color: var(--text-2);
-  border: 1px solid transparent;
-}
-
-.theme-btn:hover {
-  background: var(--hover);
-}
-
-.theme-btn.active {
-  color: var(--text);
-  border-color: var(--line);
-  background: var(--sel);
+.login small {
+  display: block;
+  margin-top: 18px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-3);
 }
 </style>

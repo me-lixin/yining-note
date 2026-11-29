@@ -42,6 +42,9 @@
   --font-meta: var(--font-sans);
   --title-weight: 700;
   --shadow-pop: 0 18px 50px -12px rgba(60, 45, 20, 0.28), 0 0 0 1px rgba(60, 45, 20, 0.09);
+  --paper-dot: rgba(38, 34, 28, 0.035);
+  --paper-dot-size: 3px;
+  --paper-dot-blend: multiply;
 }
 
 [data-theme="graphite"] {
@@ -78,6 +81,9 @@
   --font-meta: var(--font-mono);
   --title-weight: 600;
   --shadow-pop: 0 24px 60px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.09);
+  --paper-dot: rgba(255, 245, 225, 0.04);
+  --paper-dot-size: 3px;
+  --paper-dot-blend: soft-light;
 }
 
 [data-theme="celadon"] {
@@ -114,6 +120,9 @@
   --font-meta: var(--font-sans);
   --title-weight: 650;
   --shadow-pop: 0 20px 50px -14px rgba(30, 60, 50, 0.26), 0 0 0 1px rgba(30, 60, 50, 0.08);
+  --paper-dot: rgba(20, 22, 28, 0.03);
+  --paper-dot-size: 3px;
+  --paper-dot-blend: multiply;
 }
 
 *,
@@ -137,6 +146,18 @@ body {
   font-size: 14px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Dot-grid paper grain (all themes + editor chrome). Popovers sit above. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background-image: radial-gradient(var(--paper-dot) 1px, transparent 1px);
+  background-size: var(--paper-dot-size) var(--paper-dot-size);
+  mix-blend-mode: var(--paper-dot-blend);
 }
 
 button {

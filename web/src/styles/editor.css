@@ -1,0 +1,526 @@
+/*
+ * Crepe token mapping + chrome skin.
+ * Body typography/blocks live in writing-styles/{default,github}.css
+ */
+
+.note-editor .milkdown {
+  --crepe-color-background: color-mix(in srgb, var(--bg) 94%, transparent);
+  --crepe-color-on-background: var(--text);
+  --crepe-color-surface: var(--code-bg);
+  --crepe-color-surface-low: var(--bg-list);
+  --crepe-color-on-surface: var(--text);
+  --crepe-color-on-surface-variant: var(--text-2);
+  --crepe-color-outline: var(--text-3);
+  --crepe-color-primary: var(--accent);
+  --crepe-color-secondary: var(--accent-soft);
+  --crepe-color-on-secondary: var(--text);
+  --crepe-color-inverse: var(--text);
+  --crepe-color-on-inverse: var(--bg);
+  --crepe-color-inline-code: var(--syn-kw);
+  --crepe-color-error: var(--accent);
+  --crepe-color-hover: var(--hover);
+  --crepe-color-selected: var(--sel);
+  --crepe-color-inline-area: var(--code-bg);
+
+  --crepe-base-font-size: var(--doc-size);
+  --crepe-font-title: var(--font-title);
+  --crepe-font-default: var(--font-doc);
+  --crepe-font-code: var(--font-mono);
+
+  --crepe-shadow-1: var(--shadow-pop);
+  --crepe-shadow-2: var(--shadow-pop);
+
+  background: transparent !important;
+  color: var(--text);
+}
+
+.note-editor .milkdown .ProseMirror {
+  padding: 0 !important;
+  background: transparent;
+  min-height: 40vh;
+  outline: none;
+}
+
+.note-editor .milkdown .milkdown-code-block.selected {
+  outline: 1.5px solid var(--accent);
+  outline-offset: 0;
+}
+
+.note-editor .milkdown .milkdown-code-block .tools,
+.note-editor .milkdown .milkdown-code-block .tools-button-group,
+.note-editor .milkdown .milkdown-code-block > .language-button,
+.note-editor .milkdown .milkdown-code-block .cm-panel {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  color: var(--text-2);
+  background: var(--code-bg) !important;
+  border-color: var(--code-line);
+}
+
+.note-editor .milkdown .milkdown-code-block .cm-activeLineGutter,
+.note-editor .milkdown .milkdown-code-block .cm-activeLine {
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+}
+
+.note-editor .milkdown .milkdown-code-block .cm-content {
+  padding: 14px 0;
+  caret-color: var(--text);
+  color: var(--text);
+}
+
+.note-editor .milkdown .milkdown-code-block .cm-line {
+  padding: 0 16px 0 4px;
+}
+
+.note-editor .milkdown .milkdown-code-block .ͼc,
+.note-editor .milkdown .milkdown-code-block .cm-keyword {
+  color: var(--syn-kw);
+}
+.note-editor .milkdown .milkdown-code-block .ͼd,
+.note-editor .milkdown .milkdown-code-block .cm-string {
+  color: var(--syn-str);
+}
+.note-editor .milkdown .milkdown-code-block .ͼm,
+.note-editor .milkdown .milkdown-code-block .cm-comment {
+  color: var(--syn-com);
+}
+.note-editor .milkdown .milkdown-code-block .ͼb,
+.note-editor .milkdown .milkdown-code-block .cm-def,
+.note-editor .milkdown .milkdown-code-block .cm-variableName,
+.note-editor .milkdown .milkdown-code-block .cm-propertyName {
+  color: var(--syn-fn);
+}
+.note-editor .milkdown .milkdown-code-block .ͼe,
+.note-editor .milkdown .milkdown-code-block .cm-typeName,
+.note-editor .milkdown .milkdown-code-block .cm-className {
+  color: var(--syn-type);
+}
+.note-editor .milkdown .milkdown-code-block .ͼg,
+.note-editor .milkdown .milkdown-code-block .cm-meta,
+.note-editor .milkdown .milkdown-code-block .cm-annotation {
+  color: var(--syn-ann);
+}
+
+.note-editor .milkdown .milkdown-table-block .handle svg {
+  fill: var(--text-3);
+}
+
+/* Slash menu / toolbar skin toward prototype */
+.note-editor .milkdown .milkdown-slash-menu,
+.milkdown-slash-menu {
+  font-family: var(--font-ui) !important;
+  font-size: 14px !important;
+  border-radius: calc(var(--radius-lg) + 2px) !important;
+  background: var(--surface) !important;
+  box-shadow: var(--shadow-pop) !important;
+  border: 0 !important;
+  z-index: 30 !important;
+}
+
+/* Flat Yuque-style icon grid: no tabs, no group titles */
+.milkdown-slash-menu.yn-slash-flat .tab-group,
+.milkdown-slash-menu.yn-slash-flat .tab-group[hidden],
+.milkdown-slash-menu.yn-slash-flat .menu-group h6,
+.milkdown-slash-menu.yn-slash-flat .menu-group h6[hidden] {
+  display: none !important;
+}
+
+.milkdown-slash-menu.yn-slash-flat .menu-group + .menu-group::before {
+  display: none !important;
+}
+
+.milkdown-slash-menu.yn-slash-icons {
+  min-width: 248px !important;
+  max-width: 264px !important;
+  padding: 8px !important;
+}
+
+.milkdown-slash-menu.yn-slash-icons .menu-groups {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 2px !important;
+  padding: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+.milkdown-slash-menu.yn-slash-flat .menu-group {
+  display: contents !important;
+}
+
+.milkdown-slash-menu.yn-slash-icons .menu-group ul {
+  display: contents !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.milkdown-slash-menu.yn-slash-icons .menu-group li {
+  position: relative !important;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  justify-content: center !important;
+  border-radius: var(--radius) !important;
+}
+
+.milkdown-slash-menu.yn-slash-icons .menu-group li:hover {
+  background: var(--sel) !important;
+}
+
+.milkdown-slash-menu.yn-slash-icons .menu-group li > span:not(.milkdown-icon) {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+}
+
+.milkdown-slash-menu.yn-slash-icons .menu-group li svg {
+  width: 20px !important;
+  height: 20px !important;
+  color: var(--text-2);
+  fill: currentColor;
+  /* Don't force-fill stroke icons into solid blobs */
+  stroke: none;
+}
+
+.milkdown-slash-menu.yn-slash-icons .menu-group li .milkdown-icon {
+  display: inline-grid !important;
+  place-items: center !important;
+  color: var(--text-2);
+}
+
+.milkdown-slash-menu.yn-slash-icons .menu-group li:hover svg,
+.milkdown-slash-menu.yn-slash-icons .menu-group li:hover .milkdown-icon {
+  color: var(--text);
+}
+
+.milkdown-slash-menu.yn-slash-icons .menu-group li[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--text);
+  color: var(--surface);
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+  z-index: 2;
+  box-shadow: var(--shadow-pop);
+}
+
+.milkdown-slash-menu.yn-slash-icons .menu-group li[data-tip]:hover::after {
+  opacity: 1;
+}
+
+/* Hide Crepe native image chrome — we use fixed body controls */
+.note-editor .milkdown .milkdown-image-block > .image-wrapper .operation,
+.note-editor .milkdown .milkdown-image-block > .image-wrapper .image-resize-handle,
+.note-editor .milkdown .milkdown-image-block .caption-input {
+  display: none !important;
+}
+
+.note-editor .milkdown .milkdown-image-block {
+  position: relative;
+}
+
+/* Force proportional display: beat Crepe's fixed px height (squash/crop). */
+.note-editor .milkdown .milkdown-image-block .image-wrapper {
+  width: 100% !important;
+  height: auto !important;
+  overflow: visible !important;
+  transform-origin: top center;
+}
+
+.note-editor .milkdown .milkdown-image-block .image-wrapper > img {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  max-width: 100% !important;
+  max-height: none !important;
+  object-fit: contain !important;
+  object-position: center !important;
+}
+
+.note-editor .milkdown .milkdown-image-block .yn-img-cap-display {
+  margin-top: 6px;
+  padding: 0 4px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-3);
+  user-select: text;
+}
+
+.note-editor .milkdown .milkdown-image-block .yn-img-cap-display[hidden] {
+  display: none !important;
+}
+
+/* Fixed chrome only — never full-viewport overlay */
+.yn-img-tools,
+.yn-img-ring,
+.yn-img-handles,
+.yn-img-handle,
+.yn-img-caption {
+  position: fixed;
+  z-index: 36;
+  pointer-events: auto;
+}
+
+.yn-img-tools[hidden],
+.yn-img-ring[hidden],
+.yn-img-handles[hidden],
+.yn-img-caption[hidden] {
+  display: none !important;
+}
+
+.yn-img-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  border: 1px solid var(--line);
+  font-family: var(--font-ui);
+}
+
+.yn-img-tools button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+}
+
+.yn-img-tools button:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.yn-img-tools button.danger {
+  color: var(--accent);
+}
+
+.yn-img-sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 2px;
+  background: var(--line);
+}
+
+/* Yuque-like selection ring + white square handles on 4 corners + 4 edges */
+.yn-img-ring {
+  box-sizing: border-box;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 75%, #5b8def);
+  pointer-events: none;
+  border-radius: 2px;
+}
+
+.yn-img-handles {
+  inset: 0;
+  pointer-events: none;
+}
+
+.yn-img-handle {
+  width: 8px;
+  height: 8px;
+  box-sizing: border-box;
+  background: #fff;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 70%, #5b8def);
+  border-radius: 1px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9);
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.yn-img-handle:hover {
+  transform: scale(1.15);
+}
+
+.yn-img-caption {
+  min-height: 22px;
+  padding: 4px 8px;
+  box-sizing: border-box;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-3);
+  border-radius: 6px;
+  outline: none;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+}
+
+.yn-img-caption.is-empty:before {
+  content: attr(data-placeholder);
+  color: var(--text-3);
+  opacity: 0.55;
+}
+
+.yn-img-caption:focus {
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+}
+
+.note-editor .milkdown .ProseMirror::after {
+  content: '';
+  display: table;
+  clear: both;
+}
+
+.note-editor .milkdown .milkdown-table-block img,
+.note-editor .milkdown td img,
+.note-editor .milkdown th img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 4px;
+  display: block;
+}
+
+.note-editor .milkdown .milkdown-table-block td,
+.note-editor .milkdown .milkdown-table-block th {
+  min-width: 48px;
+  padding: 8px 10px !important;
+  vertical-align: top;
+}
+
+/* Table: make add-row/col + resize handles more discoverable */
+.note-editor .milkdown .milkdown-table-block:hover .line-handle,
+.note-editor .milkdown .milkdown-table-block:focus-within .line-handle {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+.note-editor .milkdown .milkdown-table-block .line-handle .add-button {
+  background: var(--surface) !important;
+  border: 1px solid var(--line) !important;
+  box-shadow: var(--shadow-pop) !important;
+  color: var(--text-2) !important;
+  opacity: 1 !important;
+}
+
+.note-editor .milkdown .milkdown-table-block .line-handle .add-button:hover {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: #fff !important;
+}
+
+.note-editor .milkdown .milkdown-table-block .line-handle[data-role='x-line-drag-handle'],
+.note-editor .milkdown .milkdown-table-block .line-handle[data-role='y-line-drag-handle'] {
+  background: color-mix(in srgb, var(--accent) 45%, transparent) !important;
+  min-width: 4px;
+  min-height: 4px;
+}
+
+.note-editor .milkdown .milkdown-table-block .cell-handle {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* Table size picker */
+.yn-table-picker-root {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+}
+
+.yn-table-picker-dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.yn-table-picker {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 280px;
+  padding: 16px;
+  border-radius: calc(var(--radius-lg) + 2px);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  border: 1px solid var(--line);
+  font-family: var(--font-ui);
+}
+
+.yn-table-picker-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.yn-table-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+}
+
+.yn-table-picker-cell {
+  width: 100%;
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--bg-list);
+  padding: 0;
+  cursor: pointer;
+}
+
+.yn-table-picker-cell.is-on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.yn-table-picker-label {
+  margin-top: 10px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.yn-table-picker-hint {
+  margin-top: 6px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.note-editor .milkdown .milkdown-toolbar,
+.milkdown-toolbar {
+  font-family: var(--font-ui) !important;
+  background: var(--surface) !important;
+  box-shadow: var(--shadow-pop) !important;
+  border-radius: calc(var(--radius-lg) + 2px) !important;
+}
+
+[data-theme='paper'] .note-editor .milkdown {
+  --crepe-color-background: #fbf9f4;
+  --crepe-color-surface: #f2eee4;
+  --crepe-color-surface-low: #f7f4ec;
+}
+
+[data-theme='graphite'] .note-editor .milkdown {
+  --crepe-color-surface: #131312;
+  --crepe-color-surface-low: #181817;
+}
+
+[data-theme='celadon'] .note-editor .milkdown {
+  --crepe-color-surface: #f4f7f6;
+  --crepe-color-surface-low: #f8faf9;
+}

@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import LoginView from '@/components/LoginView.vue'
 import HomeView from '@/views/HomeView.vue'
+import ShareView from '@/views/ShareView.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -10,6 +11,12 @@ const router = createRouter({
       path: '/login',
       name: 'login',
       component: LoginView,
+      meta: { public: true },
+    },
+    {
+      path: '/s/:token',
+      name: 'share',
+      component: ShareView,
       meta: { public: true },
     },
     {

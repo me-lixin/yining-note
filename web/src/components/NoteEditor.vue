@@ -64,20 +64,17 @@ defineExpose({ getMarkdown, setMarkdown })
 <style scoped>
 .note-editor {
   min-height: 50vh;
+  background: transparent;
   font-family: var(--font-doc);
   font-size: var(--doc-size);
-  line-height: 1.7;
+  line-height: 1.85;
   color: var(--text);
 }
 
-.note-editor :deep(.milkdown) {
-  outline: none;
-}
-
+.note-editor :deep(.milkdown),
 .note-editor :deep(.ProseMirror) {
   outline: none;
-  min-height: 40vh;
-  padding: 0;
+  background: transparent;
 }
 </style>
 

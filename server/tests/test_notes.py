@@ -275,7 +275,7 @@ def test_patch_invalid_folder_404(client, user):
     assert r.status_code == 404
 
 
-def test_delete_physical(client, user, db_session):
+def test_delete_soft_to_trash(client, user, db_session):
     _login(client, user.username)
     note = client.post("/api/notes", json={}).json()
     client.put(
@@ -284,16 +284,22 @@ def test_delete_physical(client, user, db_session):
     )
     r = client.delete(f"/api/notes/{note['id']}")
     assert r.status_code == 204
-    assert db_session.get(Note, note["id"]) is None
+    db_note = db_session.get(Note, note["id"])
+    assert db_note is not None
+    assert db_note.deleted_at is not None
     assert client.get(f"/api/notes/{note['id']}").status_code == 404
 
 
-def test_delete_empty_note_physical(client, user, db_session):
+def test_delete_empty_note_goes_to_trash(client, user, db_session):
     _login(client, user.username)
     note = client.post("/api/notes", json={}).json()
     r = client.delete(f"/api/notes/{note['id']}")
     assert r.status_code == 204
-    assert db_session.get(Note, note["id"]) is None
+    db_note = db_session.get(Note, note["id"])
+    assert db_note is not None
+    assert db_note.deleted_at is not None
+    trash = client.get("/api/trash").json()
+    assert any(item["id"] == note["id"] for item in trash)
 
 
 def test_other_user_note_is_404(client, user, db_session):

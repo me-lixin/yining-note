@@ -1,82 +1,236 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, provide, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useWorkspaceStore } from '@/stores/workspace'
 import { applyTheme, getStoredTheme, type ThemeId } from '@/theme'
+import { applyWritingStyle, getStoredWritingStyle } from '@/writingStyle'
+import { listWritingStyles, type WritingStyleId } from '@/writingStyles/registry'
+import { showToast } from '@/lib/toast'
 import FolderTree from './FolderTree.vue'
 import NoteList from './NoteList.vue'
 import EditorPane from './EditorPane.vue'
+import SearchPalette from './SearchPalette.vue'
+import UiIcon from './UiIcon.vue'
 
 const auth = useAuthStore()
 const workspace = useWorkspaceStore()
 const router = useRouter()
 const theme = ref<ThemeId>(getStoredTheme())
+const writingStyle = ref<WritingStyleId>(getStoredWritingStyle())
+const writingStyles = listWritingStyles()
+const sideCollapsed = ref(false)
+const listCollapsed = ref(false)
+const userMenuOpen = ref(false)
+const searchOpen = ref(false)
+const mobileNavOpen = ref(false)
 
-const themes: { id: ThemeId; label: string }[] = [
-  { id: 'paper', label: '纸墨' },
-  { id: 'graphite', label: '石墨' },
-  { id: 'celadon', label: '青瓷' },
+const hasNote = computed(() => !!workspace.currentNote)
+/** Both rails hidden — used by history panel to enter a temporary focus layout. */
+const focusMode = computed(() => sideCollapsed.value && listCollapsed.value)
+
+provide('shellFocus', {
+  sideCollapsed,
+  listCollapsed,
+  focusMode,
+  toggleSide: () => {
+    sideCollapsed.value = !sideCollapsed.value
+  },
+  toggleList: () => {
+    listCollapsed.value = !listCollapsed.value
+  },
+  /** Collapse both rails; returns previous state for restore. */
+  enterFocus: () => {
+    const prev = { side: sideCollapsed.value, list: listCollapsed.value }
+    sideCollapsed.value = true
+    listCollapsed.value = true
+    return prev
+  },
+  exitFocus: (prev: { side: boolean; list: boolean }) => {
+    sideCollapsed.value = prev.side
+    listCollapsed.value = prev.list
+  },
+})
+
+const themes: { id: ThemeId; label: string; swatch: string }[] = [
+  { id: 'paper', label: '纸墨', swatch: 'linear-gradient(135deg,#FBF9F4 50%,#B5402A 50%)' },
+  { id: 'graphite', label: '石墨', swatch: 'linear-gradient(135deg,#1B1B1A 50%,#E2A75C 50%)' },
+  { id: 'celadon', label: '青瓷', swatch: 'linear-gradient(135deg,#FFFFFF 50%,#2E7C6A 50%)' },
 ]
+
+const avatarLetter = computed(() => {
+  const name = auth.user?.nickname || auth.user?.username || '?'
+  return name.slice(0, 1).toUpperCase()
+})
+
+const displayName = computed(() => auth.user?.nickname || auth.user?.username || '')
 
 onMounted(() => {
   void workspace.bootstrap()
+  document.addEventListener('pointerdown', onDocPointer)
 })
+
+onUnmounted(() => {
+  document.removeEventListener('pointerdown', onDocPointer)
+})
+
+function onDocPointer(e: PointerEvent) {
+  const t = e.target as HTMLElement | null
+  if (!t?.closest('.user-wrap')) userMenuOpen.value = false
+}
 
 function setTheme(id: ThemeId) {
   theme.value = id
   applyTheme(id)
+  userMenuOpen.value = false
+}
+
+function setWritingStyle(id: WritingStyleId) {
+  writingStyle.value = id
+  applyWritingStyle(id)
+  userMenuOpen.value = false
+}
+
+async function onFabCreate() {
+  try {
+    await workspace.createNote()
+  } catch (e) {
+    showToast({ title: '创建失败', message: e instanceof Error ? e.message : '创建失败' })
+  }
+}
+
+function onSearchClick() {
+  searchOpen.value = true
+}
+
+function onExport() {
+  userMenuOpen.value = false
+  window.location.href = '/api/export'
 }
 
 async function onLogout() {
+  userMenuOpen.value = false
   await auth.logout()
   await router.replace('/login')
 }
 </script>
 
 <template>
-  <div class="app">
+  <div
+    class="app"
+    :class="{
+      'is-side-collapsed': sideCollapsed,
+      'is-list-collapsed': listCollapsed,
+      'is-focus': focusMode,
+      'mobile-nav-open': mobileNavOpen,
+      'has-note': hasNote,
+    }"
+  >
+    <SearchPalette v-model:open="searchOpen" />
+    <button
+      type="button"
+      class="mobile-menu icon-btn"
+      title="菜单"
+      @click="mobileNavOpen = !mobileNavOpen"
+    >
+      <UiIcon name="menu" />
+    </button>
+    <div v-if="mobileNavOpen" class="mobile-dim" @click="mobileNavOpen = false" />
     <aside class="side">
       <div class="side-inner">
-        <div class="brand">肄宁笔记<i /></div>
-
-        <nav class="nav">
+        <div class="brand-row">
           <button
             type="button"
-            class="nav-item"
-            :class="{ 'is-active': workspace.scope === 'all' }"
-            @click="workspace.selectScope('all')"
+            class="mobile-close icon-btn"
+            title="关闭菜单"
+            @click="mobileNavOpen = false"
           >
-            全部笔记
+            <UiIcon name="x" />
           </button>
+          <div class="brand">肄宁笔记<i /></div>
+        </div>
+
+        <button type="button" class="search-btn" @click="onSearchClick">
+          <UiIcon name="search" />
+          <span>搜索</span>
+          <kbd>⌘K</kbd>
+        </button>
+
+        <nav>
+          <div class="nav-item is-disabled" title="仅显示总数，不可进入">
+            <UiIcon name="list" />
+            全部笔记
+            <span class="count">{{ workspace.allCount }}</span>
+          </div>
           <button
             type="button"
             class="nav-item"
             :class="{ 'is-active': workspace.scope === 'unfiled' }"
-            @click="workspace.selectScope('unfiled')"
+            @click="workspace.selectScope('unfiled'); mobileNavOpen = false"
           >
+            <UiIcon name="file" />
             未归类
+            <span class="count">{{ workspace.unfiledCount }}</span>
           </button>
         </nav>
 
         <FolderTree />
 
         <div class="side-foot">
-          <div class="themes">
+          <button
+            type="button"
+            class="nav-item"
+            :class="{ 'is-active': workspace.scope === 'trash' }"
+            @click="workspace.selectScope('trash'); mobileNavOpen = false"
+          >
+            <UiIcon name="trash" />
+            回收站
+          </button>
+          <div class="user-wrap">
             <button
-              v-for="t in themes"
-              :key="t.id"
               type="button"
-              class="theme-btn"
-              :class="{ active: theme === t.id }"
-              @click="setTheme(t.id)"
+              class="user"
+              id="userBtn"
+              @click="userMenuOpen = !userMenuOpen"
             >
-              {{ t.label }}
+              <span class="avatar">{{ avatarLetter }}</span>
+              {{ displayName }}
             </button>
-          </div>
-          <div class="user-row">
-            <span class="user">{{ auth.user?.nickname || auth.user?.username }}</span>
-            <button type="button" class="logout" @click="onLogout">退出</button>
+            <div v-show="userMenuOpen" class="pop user-menu" role="menu">
+              <div class="pop-label">主题</div>
+              <button
+                v-for="t in themes"
+                :key="t.id"
+                type="button"
+                class="pop-item"
+                :class="{ on: theme === t.id }"
+                @click="setTheme(t.id)"
+              >
+                <span class="swatch" :style="{ background: t.swatch }" />
+                {{ t.label }}
+              </button>
+              <div class="pop-sep" />
+              <div class="pop-label">书写样式</div>
+              <button
+                v-for="s in writingStyles"
+                :key="s.id"
+                type="button"
+                class="pop-item"
+                :class="{ on: writingStyle === s.id }"
+                @click="setWritingStyle(s.id)"
+              >
+                {{ s.label }}
+              </button>
+              <div class="pop-sep" />
+              <button type="button" class="pop-item" @click="onExport">
+                <UiIcon name="file" />
+                导出全部笔记
+              </button>
+              <button type="button" class="pop-item" @click="onLogout">
+                <UiIcon name="logout" />
+                退出登录
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -84,23 +238,54 @@ async function onLogout() {
 
     <NoteList />
     <EditorPane />
+    <button
+      v-if="!workspace.inTrash"
+      type="button"
+      class="fab"
+      title="新建笔记"
+      @click="onFabCreate"
+    >
+      <UiIcon name="plus" />
+    </button>
   </div>
 </template>
 
 <style scoped>
 .app {
-  box-sizing: border-box;
   display: grid;
   grid-template-columns: 232px 304px minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
   height: 100%;
   overflow: hidden;
+  transition: grid-template-columns 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.app.is-side-collapsed {
+  grid-template-columns: 0 304px minmax(0, 1fr);
+}
+
+.app.is-list-collapsed {
+  grid-template-columns: 232px 0 minmax(0, 1fr);
+}
+
+.app.is-side-collapsed.is-list-collapsed,
+.app.is-focus {
+  grid-template-columns: 0 0 minmax(0, 1fr);
+}
+
+.side,
+:deep(.list) {
+  overflow: hidden;
+  min-width: 0;
 }
 
 .side {
-  min-width: 0;
-  overflow: hidden;
-  background: var(--bg-side);
+  position: relative;
+  background: color-mix(in srgb, var(--bg-side) 92%, transparent);
+}
+
+.app.is-list-collapsed :deep(.list) {
+  border-color: transparent;
 }
 
 .side-inner {
@@ -112,12 +297,28 @@ async function onLogout() {
   box-sizing: border-box;
 }
 
+.brand-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 0 16px;
+  min-width: 0;
+}
+
+.mobile-close {
+  display: none;
+}
+
 .brand {
-  padding: 2px 10px 16px;
+  padding: 0 10px;
+  min-width: 0;
   font-family: var(--font-title);
   font-size: 17px;
   font-weight: var(--title-weight);
   letter-spacing: 0.06em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .brand i {
@@ -130,83 +331,174 @@ async function onLogout() {
   vertical-align: middle;
 }
 
-.nav {
-  display: grid;
-  gap: 2px;
-  margin-bottom: 4px;
-}
-
 .nav-item {
-  display: flex;
-  align-items: center;
-  height: 32px;
-  padding: 0 10px;
-  border-radius: var(--radius);
-  color: var(--text-2);
+  width: 100%;
   text-align: left;
-}
-
-.nav-item:hover {
-  background: var(--hover);
-  color: var(--text);
-}
-
-.nav-item.is-active {
-  background: var(--sel);
-  color: var(--text);
-  font-weight: 500;
+  background: none;
+  border: 0;
+  font: inherit;
 }
 
 .side-foot {
   padding-top: 8px;
   border-top: 1px solid var(--line);
-  display: grid;
-  gap: 8px;
+  position: relative;
 }
 
-.themes {
-  display: flex;
-  gap: 4px;
-  padding: 0 4px;
-}
-
-.theme-btn {
-  flex: 1;
-  height: 26px;
-  font-size: 11px;
-  border-radius: var(--radius);
-  color: var(--text-3);
-}
-
-.theme-btn:hover,
-.theme-btn.active {
-  background: var(--sel);
-  color: var(--text);
-}
-
-.user-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 10px;
+.user-wrap {
+  position: relative;
 }
 
 .user {
-  flex: 1;
-  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  color: var(--text-2);
+  border-radius: var(--radius);
+  transition: background 0.15s;
+  text-align: left;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 13px;
-  color: var(--text-2);
 }
 
-.logout {
-  font-size: 12px;
-  color: var(--text-3);
+.user:hover {
+  background: var(--hover);
 }
 
-.logout:hover {
-  color: var(--accent);
+.avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  font-size: 11px;
+  font-weight: 600;
+  flex: none;
+}
+
+.user-menu {
+  position: absolute;
+  left: 10px;
+  bottom: 54px;
+  z-index: 6;
+  width: 212px;
+}
+
+.mobile-menu,
+.mobile-dim,
+.fab {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .app {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app.is-focus,
+  .app.is-side-collapsed,
+  .app.is-list-collapsed,
+  .app.is-side-collapsed.is-list-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .side {
+    display: none;
+  }
+
+  /* List-first: show list when no note; editor when note selected */
+  .app:not(.has-note) :deep(.editor) {
+    display: none;
+  }
+
+  .app.has-note :deep(.list) {
+    display: none;
+  }
+
+  .app:not(.has-note) .fab {
+    display: grid;
+    place-items: center;
+    position: fixed;
+    right: 18px;
+    bottom: 22px;
+    z-index: 16;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    border: 0;
+    background: var(--btn-bg);
+    color: var(--btn-text);
+    box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.45);
+  }
+
+  .fab :deep(.i) {
+    width: 22px;
+    height: 22px;
+  }
+
+  .mobile-menu {
+    display: inline-grid;
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    z-index: 20;
+    width: 44px;
+    height: 44px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+
+  /* Floating burger only when drawer closed and list is showing */
+  .app.has-note .mobile-menu,
+  .app.mobile-nav-open .mobile-menu {
+    display: none;
+  }
+
+  .app.mobile-nav-open .mobile-close {
+    display: inline-grid;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    margin-left: 2px;
+  }
+
+  .app.mobile-nav-open .brand {
+    padding-left: 4px;
+  }
+
+  .app.mobile-nav-open .mobile-dim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 18;
+    background: rgba(0, 0, 0, 0.34);
+  }
+
+  .app.mobile-nav-open .side {
+    display: block;
+    position: fixed;
+    inset: 0 18% 0 0;
+    z-index: 19;
+    box-shadow: 8px 0 30px -10px rgba(0, 0, 0, 0.35);
+  }
+
+  .app.mobile-nav-open .side-inner {
+    width: 100%;
+  }
+
+  .app:not(.has-note) :deep(.list .list-head) {
+    padding-left: 56px;
+  }
+
+  /* Batch bar is a card; shift whole strip clear of floating menu */
+  .app:not(.has-note) :deep(.list .batch-head) {
+    margin-left: 56px;
+  }
 }
 </style>

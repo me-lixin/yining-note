@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends, Response
+from datetime import datetime, timezone
+
+from fastapi import APIRouter, Depends, Request, Response
 from fastapi.responses import JSONResponse
 from sqlalchemy import update
 from sqlalchemy.orm import Session as DbSession
@@ -7,7 +9,13 @@ from app.db import get_db
 from app.deps import error_response, get_current_user
 from app.models import Folder, Note, User
 from app.schemas import NoteCreate, NoteListItem, NoteMove, NoteOut, NoteUpdate
+from app.services.events import publish_note, publish_tree
 from app.services.notes import make_excerpt
+from app.services.versions import snapshot_note
+
+
+def _client_id(request: Request) -> str | None:
+    return request.headers.get("X-Client-Id")
 
 router = APIRouter(prefix="/api/notes", tags=["notes"])
 
@@ -76,6 +84,7 @@ def list_notes(
 @router.post("", status_code=201, response_model=NoteOut)
 def create_note(
     body: NoteCreate,
+    request: Request,
     user: User = Depends(get_current_user),
     db: DbSession = Depends(get_db),
 ):
@@ -95,6 +104,9 @@ def create_note(
     db.add(note)
     db.commit()
     db.refresh(note)
+    cid = _client_id(request)
+    publish_tree(user.id, cid)
+    publish_note(user.id, note.id, note.version, cid)
     return _note_out(note)
 
 
@@ -114,37 +126,30 @@ def get_note(
 def update_note(
     note_id: str,
     body: NoteUpdate,
+    request: Request,
     user: User = Depends(get_current_user),
     db: DbSession = Depends(get_db),
 ):
     if len(body.content.encode("utf-8")) > CONTENT_MAX_BYTES:
         return error_response(413, "payload_too_large", "Content exceeds 5MB limit")
 
-    excerpt = make_excerpt(body.content)
-    result = db.execute(
-        update(Note)
-        .where(
-            Note.id == note_id,
-            Note.user_id == user.id,
-            Note.version == body.base_version,
-            Note.deleted_at.is_(None),
-        )
-        .values(
-            title=body.title,
-            content=body.content,
-            excerpt=excerpt,
-            version=body.base_version + 1,
-        )
-    )
-    if result.rowcount == 0:
-        note = _get_owned_note(db, user.id, note_id, include_deleted=True)
-        if note is None:
-            return error_response(404, "not_found", "Note not found")
+    note = _get_owned_note(db, user.id, note_id, include_deleted=True)
+    if note is None:
+        return error_response(404, "not_found", "Note not found")
+    if note.deleted_at is not None or note.version != body.base_version:
         return _conflict_response(note)
 
+    # Snapshot current content before overwriting (skip identical content).
+    if note.title != body.title or note.content != body.content:
+        snapshot_note(db, note)
+
+    note.title = body.title
+    note.content = body.content
+    note.excerpt = make_excerpt(body.content)
+    note.version = body.base_version + 1
     db.commit()
-    note = _get_owned_note(db, user.id, note_id)
-    assert note is not None
+    db.refresh(note)
+    publish_note(user.id, note.id, note.version, _client_id(request))
     return _note_out(note)
 
 
@@ -152,6 +157,7 @@ def update_note(
 def move_note(
     note_id: str,
     body: NoteMove,
+    request: Request,
     user: User = Depends(get_current_user),
     db: DbSession = Depends(get_db),
 ):
@@ -172,12 +178,14 @@ def move_note(
     )
     db.commit()
     db.refresh(note)
+    publish_tree(user.id, _client_id(request))
     return _note_out(note)
 
 
 @router.delete("/{note_id}", status_code=204)
 def delete_note(
     note_id: str,
+    request: Request,
     user: User = Depends(get_current_user),
     db: DbSession = Depends(get_db),
 ):
@@ -185,6 +193,11 @@ def delete_note(
     if note is None:
         return error_response(404, "not_found", "Note not found")
 
-    db.delete(note)
+    # Always soft-delete: the UI labels this as "move to trash".
+    # Hard purge is only via DELETE /api/trash/{id} or empty trash.
+    note.deleted_at = datetime.now(timezone.utc)
     db.commit()
+    cid = _client_id(request)
+    publish_tree(user.id, cid)
+    publish_note(user.id, note_id, note.version, cid)
     return Response(status_code=204)

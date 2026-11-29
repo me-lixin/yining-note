@@ -127,6 +127,73 @@ def test_patch_cycle_409(client, user):
     assert r.status_code == 409
 
 
+def test_create_under_level1_409(client, user):
+    _login(client, user.username)
+    root = client.post("/api/folders", json={"name": "Root"}).json()
+    child = client.post("/api/folders", json={"name": "Child", "parent_id": root["id"]}).json()
+    r = client.post("/api/folders", json={"name": "Deep", "parent_id": child["id"]})
+    assert r.status_code == 409
+    assert r.json()["code"] == "depth"
+
+
+def test_move_under_level1_409(client, user):
+    _login(client, user.username)
+    a = client.post("/api/folders", json={"name": "A"}).json()
+    b = client.post("/api/folders", json={"name": "B"}).json()
+    child = client.post("/api/folders", json={"name": "C", "parent_id": b["id"]}).json()
+    r = client.patch(f"/api/folders/{a['id']}", json={"parent_id": child["id"]})
+    assert r.status_code == 409
+    assert r.json()["code"] == "depth"
+
+
+def test_move_into_level1_flattens_descendants(client, user):
+    _login(client, user.username)
+    a = client.post("/api/folders", json={"name": "A"}).json()
+    a1 = client.post("/api/folders", json={"name": "A1", "parent_id": a["id"]}).json()
+    # Pre-existing deeper tree via direct DB if needed — create B as sibling target
+    b = client.post("/api/folders", json={"name": "B"}).json()
+    # Move A under B: A1 should become sibling of A under B
+    r = client.patch(f"/api/folders/{a['id']}", json={"parent_id": b["id"]})
+    assert r.status_code == 200
+    assert r.json()["parent_id"] == b["id"]
+    folders = {f["id"]: f for f in client.get("/api/folders").json()}
+    assert folders[a["id"]]["parent_id"] == b["id"]
+    assert folders[a1["id"]]["parent_id"] == b["id"]
+
+
+def test_move_to_root_flattens_deep_descendants(client, user, db_session):
+    _login(client, user.username)
+    b = client.post("/api/folders", json={"name": "B"}).json()
+    a = client.post("/api/folders", json={"name": "A", "parent_id": b["id"]}).json()
+    # A1 under A and A2 under A1 via DB (API forbids depth > 2)
+    a1 = Folder(user_id=user.id, name="A1", parent_id=a["id"])
+    db_session.add(a1)
+    db_session.commit()
+    db_session.refresh(a1)
+    a2 = Folder(user_id=user.id, name="A2", parent_id=a1.id)
+    db_session.add(a2)
+    db_session.commit()
+    db_session.refresh(a2)
+
+    r = client.patch(f"/api/folders/{a['id']}", json={"parent_id": None})
+    assert r.status_code == 200
+    folders = {f["id"]: f for f in client.get("/api/folders").json()}
+    assert folders[a["id"]]["parent_id"] is None
+    assert folders[a1.id]["parent_id"] == a["id"]  # direct child kept
+    assert folders[a2.id]["parent_id"] == a["id"]  # deeper pulled up onto A
+
+
+def test_move_name_collision_gets_suffix(client, user):
+    _login(client, user.username)
+    a = client.post("/api/folders", json={"name": "Same"}).json()
+    b = client.post("/api/folders", json={"name": "B"}).json()
+    client.post("/api/folders", json={"name": "Same", "parent_id": b["id"]})
+    r = client.patch(f"/api/folders/{a['id']}", json={"parent_id": b["id"]})
+    assert r.status_code == 200
+    assert r.json()["name"] == "Same (2)"
+    assert r.json()["parent_id"] == b["id"]
+
+
 def test_delete_empty_204(client, user):
     _login(client, user.username)
     folder = client.post("/api/folders", json={"name": "Temp"}).json()

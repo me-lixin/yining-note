@@ -79,3 +79,35 @@ class NoteListItem(BaseModel):
     updated_at: datetime
 
     model_config = {"from_attributes": True}
+
+
+class TrashNoteOut(BaseModel):
+    id: str
+    folder_id: str | None
+    title: str
+    content: str
+    excerpt: str
+    version: int
+    created_at: datetime
+    updated_at: datetime
+    deleted_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class NoteVersionSummary(BaseModel):
+    id: str
+    title: str
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class NoteVersionOut(BaseModel):
+    id: str
+    note_id: str
+    title: str
+    content: str
+    created_at: datetime
+
+    model_config = {"from_attributes": True}

@@ -1,0 +1,136 @@
+/* GitHub README-like writing pack — uses theme color tokens */
+
+html[data-writing-style='github'] .note-editor .milkdown {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  --crepe-font-title: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+  --crepe-font-default: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+  --crepe-base-font-size: 16px;
+}
+
+html[data-writing-style='github'] .note-editor .milkdown .ProseMirror h1,
+html[data-writing-style='github'] .note-editor .milkdown .ProseMirror h2,
+html[data-writing-style='github'] .note-editor .milkdown .ProseMirror h3,
+html[data-writing-style='github'] .note-editor .milkdown .ProseMirror h4,
+html[data-writing-style='github'] .note-editor .milkdown .ProseMirror h5,
+html[data-writing-style='github'] .note-editor .milkdown .ProseMirror h6 {
+  font-family: inherit;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.25;
+  padding-bottom: 0.3em;
+}
+
+html[data-writing-style='github'] .note-editor .milkdown .ProseMirror h1 {
+  margin: 0.67em 0;
+  font-size: 2em;
+  border-bottom: 1px solid var(--line);
+}
+
+html[data-writing-style='github'] .note-editor .milkdown .ProseMirror h2 {
+  margin: 1.5em 0 1em;
+  font-size: 1.5em;
+  border-bottom: 1px solid var(--line);
+}
+
+html[data-writing-style='github'] .note-editor .milkdown .ProseMirror h3 {
+  margin: 1.25em 0 0.75em;
+  font-size: 1.25em;
+}
+
+html[data-writing-style='github'] .note-editor .milkdown .ProseMirror p {
+  margin: 0 0 1em;
+}
+
+html[data-writing-style='github'] .note-editor .milkdown .ProseMirror blockquote {
+  margin: 0 0 1em;
+  padding: 0 1em;
+  border-left: 0.25em solid var(--line);
+  color: var(--text-2);
+}
+
+html[data-writing-style='github'] .note-editor .milkdown .ProseMirror hr {
+  margin: 1.5em 0;
+  border: 0;
+  height: 2px;
+  background: var(--line);
+}
+
+html[data-writing-style='github'] .note-editor .milkdown .ProseMirror code {
+  font-family: var(--font-mono);
+  font-size: 85%;
+  padding: 0.2em 0.4em;
+  margin: 0;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  border: 0;
+  color: var(--text);
+}
+
+html[data-writing-style='github'] .note-editor .milkdown .milkdown-list-item-block li .label-wrapper,
+html[data-writing-style='github'] .note-editor .milkdown .milkdown-list-item-block li .label-wrapper .label {
+  color: var(--text) !important;
+}
+
+html[data-writing-style='github'] .note-editor .milkdown .milkdown-list-item-block li .label-wrapper svg {
+  fill: var(--text) !important;
+}
+
+html[data-writing-style='github'] .note-editor .milkdown .milkdown-table-block {
+  margin: 1em 0;
+  overflow-x: auto;
+}
+
+html[data-writing-style='github'] .note-editor .milkdown .milkdown-table-block table {
+  width: max-content;
+  max-width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+html[data-writing-style='github'] .note-editor .milkdown .milkdown-table-block th,
+html[data-writing-style='github'] .note-editor .milkdown .milkdown-table-block td {
+  border: 1px solid var(--line) !important;
+  padding: 6px 13px !important;
+  background: var(--bg);
+}
+
+html[data-writing-style='github'] .note-editor .milkdown .milkdown-table-block th {
+  font-weight: 600;
+  background: color-mix(in srgb, var(--text) 4%, var(--bg)) !important;
+}
+
+html[data-writing-style='github'] .note-editor .milkdown .milkdown-table-block tr:nth-child(2n) td {
+  background: color-mix(in srgb, var(--text) 3%, var(--bg));
+}
+
+html[data-writing-style='github'] .note-editor .milkdown .milkdown-code-block {
+  margin: 1em 0 !important;
+  padding: 0 !important;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--text) 4%, var(--bg)) !important;
+  overflow: hidden;
+}
+
+html[data-writing-style='github'] .note-editor .milkdown .milkdown-code-block .cm-editor,
+html[data-writing-style='github'] .note-editor .milkdown .milkdown-code-block .cm-gutters,
+html[data-writing-style='github'] .note-editor .milkdown .milkdown-code-block .cm-scroller {
+  background: transparent !important;
+  font-family: var(--font-mono);
+  font-size: 13.6px;
+  line-height: 1.45;
+}
+
+html[data-writing-style='github'] .note-editor .milkdown .milkdown-code-block .cm-gutters {
+  border-right: 0 !important;
+  color: var(--text-3);
+}
+
+html[data-writing-style='github'] .note-editor .milkdown .ProseMirror img {
+  max-width: 100%;
+  border-radius: 0;
+  border: 0;
+  box-sizing: content-box;
+}
