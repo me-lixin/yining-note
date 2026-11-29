@@ -53,7 +53,7 @@ async function rejectUpload(): Promise<string> {
 <template>
   <div class="share-page">
     <header class="share-bar">
-      <span class="brand">一宁笔记</span>
+      <span class="brand">肄宁笔记</span>
       <span class="bar-meta">只读分享</span>
     </header>
 

@@ -1,16 +1,38 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useWorkspaceStore } from '@/stores/workspace'
 import type { Folder } from '@/api/folders'
-import { FOLDER_NAME_MAX, clampFolderName } from '@/lib/folders'
+import { FOLDER_NAME_MAX, clampFolderName, folderActionMessage } from '@/lib/folders'
 import { showToast } from '@/lib/toast'
 import UiIcon from './UiIcon.vue'
 
 const workspace = useWorkspaceStore()
 const collapsed = ref<Set<string>>(new Set())
+const collapseSeeded = ref(false)
 const menuFor = ref<string | null>(null)
 const menuPos = ref({ top: 0, left: 0 })
 const movePanel = ref(false)
+
+/** Default: only the first root folder is expanded. */
+watch(
+  () => workspace.folders,
+  (folders) => {
+    if (collapseSeeded.value || folders.length === 0) return
+    const roots = folders
+      .filter((f) => f.parent_id === null)
+      .sort((a, b) => a.name.localeCompare(b.name, 'zh'))
+    const withChildren = new Set(
+      folders.filter((f) => f.parent_id !== null).map((f) => f.parent_id as string),
+    )
+    const next = new Set<string>()
+    for (const root of roots.slice(1)) {
+      if (withChildren.has(root.id)) next.add(root.id)
+    }
+    collapsed.value = next
+    collapseSeeded.value = true
+  },
+  { immediate: true },
+)
 
 type Draft =
   | { kind: 'create'; parentId: string | null; name: string }
@@ -119,7 +141,7 @@ async function onMove(parentId: string | null) {
   try {
     await workspace.moveFolder(id, parentId)
   } catch (e) {
-    showToast({ title: '移动失败', message: e instanceof Error ? e.message : '移动失败' })
+    showToast({ message: folderActionMessage(e, '移动失败') })
   }
 }
 
@@ -186,7 +208,7 @@ async function commitDraft() {
     }
     draft.value = null
   } catch (e) {
-    showToast({ title: '操作失败', message: e instanceof Error ? e.message : '操作失败' })
+    showToast({ message: folderActionMessage(e, '操作失败') })
     void focusDraft()
   }
 }
@@ -214,8 +236,9 @@ async function onDelete(folder: Folder) {
   if (!ok) return
   try {
     await workspace.deleteFolder(folder.id)
+    showToast({ message: `已删除「${folder.name}」` })
   } catch (e) {
-    showToast({ title: '删除失败', message: e instanceof Error ? e.message : '删除失败' })
+    showToast({ message: folderActionMessage(e, '删除失败') })
   }
 }
 
@@ -402,7 +425,12 @@ const showRootCreateDraft = computed(
 
 .tree {
   flex: 1;
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  /* Keep counts clear of classic/overlay scrollbars */
+  padding-right: 12px;
+  scrollbar-width: thin;
 }
 
 .tree-row {
@@ -411,7 +439,7 @@ const showRootCreateDraft = computed(
   gap: 8px;
   width: 100%;
   height: 32px;
-  padding-right: 6px;
+  padding-right: 10px;
   border-radius: var(--radius);
   text-align: left;
   background: none;
@@ -465,9 +493,13 @@ const showRootCreateDraft = computed(
 
 .count {
   margin-left: auto;
+  flex: none;
+  min-width: 1.25em;
+  padding-right: 2px;
   font-size: 12px;
   color: var(--text-3);
   font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 
 .row-more {

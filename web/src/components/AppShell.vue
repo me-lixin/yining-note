@@ -399,6 +399,7 @@ async function onLogout() {
 @media (max-width: 767px) {
   .app {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
   }
 
   .app.is-focus,
@@ -406,10 +407,33 @@ async function onLogout() {
   .app.is-list-collapsed,
   .app.is-side-collapsed.is-list-collapsed {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  /*
+   * Fixed chrome (menu/fab/side drawer) still occupy grid auto-placement.
+   * Pin everything to the single cell so list/editor can use the full 1fr height.
+   */
+  .mobile-menu,
+  .mobile-dim,
+  .side,
+  .fab,
+  .app :deep(.list),
+  .app :deep(.editor) {
+    grid-column: 1;
+    grid-row: 1;
   }
 
   .side {
     display: none;
+  }
+
+  .app :deep(.list),
+  .app :deep(.editor) {
+    min-width: 0;
+    min-height: 0;
+    width: 100%;
+    height: 100%;
   }
 
   /* List-first: show list when no note; editor when note selected */

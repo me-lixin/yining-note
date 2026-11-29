@@ -106,6 +106,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
         base_version: copy.version,
       })
       await loadNotes()
+      await loadFolders()
       void refreshCounts()
     } catch (e) {
       showToast({ title: '冲突处理失败', message: e instanceof Error ? e.message : '创建冲突副本失败' })
@@ -351,11 +352,11 @@ export const useWorkspaceStore = defineStore('workspace', () => {
 
   async function deleteFolder(id: string) {
     await foldersApi.deleteFolder(id)
+    // Always refresh tree — selectScope alone does not reload folders.
     if (scope.value === id) {
       await selectScope('unfiled')
-    } else {
-      await loadFolders()
     }
+    await loadFolders()
     await refreshCounts()
   }
 
@@ -387,6 +388,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     await flushOrAlert()
     const note = await notesApi.createNote(createFolderId.value)
     await loadNotes()
+    await loadFolders()
     await refreshCounts()
     currentNote.value = note
     saveStatus.value = 'saved'
@@ -418,6 +420,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     const moved = await notesApi.moveNote(n.id, folderId)
     currentNote.value = { ...n, ...moved, content: n.content }
     await loadNotes()
+    await loadFolders()
     await refreshCounts()
   }
 
@@ -431,6 +434,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
       currentNote.value = { ...currentNote.value, folder_id: folderId }
     }
     await loadNotes()
+    await loadFolders()
     await refreshCounts()
   }
 

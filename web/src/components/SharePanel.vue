@@ -7,6 +7,7 @@ import {
   getShare,
   type ShareState,
 } from '@/api/share'
+import { copyText } from '@/lib/clipboard'
 import { showToast } from '@/lib/toast'
 import UiIcon from './UiIcon.vue'
 
@@ -40,14 +41,13 @@ async function refresh() {
 
 async function copyLink(path: string): Promise<boolean> {
   const url = absoluteShareUrl(path)
-  try {
-    await navigator.clipboard.writeText(url)
+  const ok = await copyText(url)
+  if (ok) {
     showToast({ message: '已复制到剪贴板' })
     return true
-  } catch {
-    showToast({ title: '复制失败', message: '请手动复制链接' })
-    return false
   }
+  showToast({ title: '复制失败', message: '请长按上方链接手动复制' })
+  return false
 }
 
 async function onEnable() {

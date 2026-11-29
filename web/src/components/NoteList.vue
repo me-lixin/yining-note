@@ -447,6 +447,17 @@ async function onRowMove(noteId: string, folderId: string | null) {
   flex-direction: column;
 }
 
+@media (max-width: 767px) {
+  .list {
+    border-left: 0;
+    border-right: 0;
+  }
+
+  .list-inner {
+    width: 100%;
+  }
+}
+
 .list-head {
   display: flex;
   align-items: center;

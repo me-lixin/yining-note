@@ -1,7 +1,32 @@
 import type { Folder } from '@/api/folders'
+import { ApiError } from '@/api/client'
 
 /** Soft UX cap for create/rename (DB allows 200). */
 export const FOLDER_NAME_MAX = 40
+
+/** Map folder API errors to short Chinese copy for toasts. */
+export function folderActionMessage(err: unknown, fallback = '操作失败'): string {
+  if (err instanceof ApiError) {
+    switch (err.code) {
+      case 'duplicate_name':
+        return '同级已有同名文件夹'
+      case 'depth':
+        return '最多两层分组'
+      case 'cycle':
+        return '不能移到自己的子文件夹下'
+      case 'not_empty':
+        return '请先清空笔记和子分组'
+      case 'not_found':
+        return '文件夹不存在'
+      default:
+        break
+    }
+  }
+  if (err instanceof Error && err.message && !/^[A-Za-z]/.test(err.message)) {
+    return err.message
+  }
+  return fallback
+}
 
 export interface FolderTreeRow {
   id: string
