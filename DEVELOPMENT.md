@@ -6,7 +6,8 @@
 
 - Python：`uv`（在 `server/`）
 - Node：`pnpm`（在 `web/`）
-- 默认账号：`lixin` / `123456`（若没有可在库里自行重置）
+- 本地默认账号：`lixin` / `123456`（若没有可 `uv run yining create-user …`）
+- 线上游客账号：`guest` / `guest123`
 
 ## 启动
 
