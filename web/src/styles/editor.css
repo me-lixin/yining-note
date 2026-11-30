@@ -524,3 +524,14 @@
   --crepe-color-surface: #f4f7f6;
   --crepe-color-surface-low: #f8faf9;
 }
+
+/* Narrow: rely on bottom toolbar; hide Crepe bubble / slash if still mounted */
+@media (max-width: 767px) {
+  .note-editor .milkdown .milkdown-toolbar,
+  .milkdown-toolbar,
+  .note-editor .milkdown .milkdown-slash-menu,
+  .milkdown-slash-menu,
+  .milkdown-block-handle {
+    display: none !important;
+  }
+}

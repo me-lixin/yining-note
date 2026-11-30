@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import { ApiError } from '@/api/client'
 import { getPublicShare, type PublicShare } from '@/api/share'
 import NoteEditor from '@/components/NoteEditor.vue'
+import { parseApiDate } from '@/lib/datetime'
 
 const route = useRoute()
 const token = computed(() => String(route.params.token ?? ''))
@@ -39,7 +40,7 @@ function wordCount(text: string): number {
 
 const meta = computed(() => {
   if (!data.value) return ''
-  const d = new Date(data.value.updated_at)
+  const d = parseApiDate(data.value.updated_at)
   if (Number.isNaN(d.getTime())) return `${wordCount(data.value.content)} 字`
   const stamp = `${d.getMonth() + 1}月${d.getDate()}日 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
   return `${stamp} 更新 · ${wordCount(data.value.content)} 字`

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { createMilkdown, type MilkdownEditor, type MilkdownUpload } from '@/editor/createMilkdown'
+import type { EditorActionId } from '@/editor/editorActions'
+import { isNarrowScreen } from '@/lib/narrow'
 
 const props = defineProps<{
   markdown: string
@@ -23,6 +25,7 @@ onMounted(async () => {
     root: root.value,
     upload: props.upload,
     defaultValue: props.markdown,
+    compactChrome: isNarrowScreen(),
   })
   if (cancelled) {
     created.destroy()
@@ -54,7 +57,15 @@ function setMarkdown(md: string): void {
   editor?.setMarkdown(md)
 }
 
-defineExpose({ getMarkdown, setMarkdown })
+async function runAction(id: EditorActionId): Promise<void> {
+  await editor?.runAction(id)
+}
+
+function focus(): void {
+  editor?.focus()
+}
+
+defineExpose({ getMarkdown, setMarkdown, runAction, focus })
 </script>
 
 <template>

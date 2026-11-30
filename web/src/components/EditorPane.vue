@@ -3,9 +3,14 @@ import { computed, inject, onMounted, onUnmounted, ref, type Ref, watch } from '
 import { ImageTooLargeError, uploadImage } from '@/api/files'
 import NoteEditor from '@/components/NoteEditor.vue'
 import HistoryPanel from '@/components/HistoryPanel.vue'
+import MobileEditorToolbar from '@/components/MobileEditorToolbar.vue'
+import ShortcutHelp from '@/components/ShortcutHelp.vue'
 import UiIcon from '@/components/UiIcon.vue'
 import { useWorkspaceStore } from '@/stores/workspace'
 import { showToast } from '@/lib/toast'
+import { useNarrowScreen } from '@/lib/narrow'
+import { parseApiDate } from '@/lib/datetime'
+import type { EditorActionId } from '@/editor/editorActions'
 import FolderMovePicker from './FolderMovePicker.vue'
 import SharePanel from './SharePanel.vue'
 
@@ -23,11 +28,28 @@ const moreOpen = ref(false)
 const moveOpen = ref(false)
 const shareOpen = ref(false)
 const shell = inject<ShellFocus>('shellFocus')
+const narrow = useNarrowScreen()
 
 const viewing = computed(() => workspace.viewingVersion)
 const editorReadonly = computed(
   () => workspace.inTrash || !!workspace.viewingVersion,
 )
+const showMobileToolbar = computed(
+  () =>
+    narrow.value &&
+    !!workspace.currentNote &&
+    !workspace.inTrash &&
+    !viewing.value &&
+    !workspace.loadingNote,
+)
+const showDesktopEditActions = computed(
+  () => !!workspace.currentNote && !workspace.inTrash && !viewing.value,
+)
+
+async function onEditorAction(id: EditorActionId) {
+  if (editorReadonly.value) return
+  await editorRef.value?.runAction(id)
+}
 
 const statusText = computed(() => {
   switch (workspace.saveStatus) {
@@ -62,7 +84,7 @@ const crumbParts = computed(() => {
 const trashDaysLeft = computed(() => {
   const deletedAt = workspace.currentNote?.deleted_at
   if (!deletedAt) return null
-  const expire = new Date(deletedAt).getTime() + 30 * 24 * 60 * 60 * 1000
+  const expire = parseApiDate(deletedAt).getTime() + 30 * 24 * 60 * 60 * 1000
   return Math.max(0, Math.ceil((expire - Date.now()) / (24 * 60 * 60 * 1000)))
 })
 
@@ -86,7 +108,7 @@ function wordCount(text: string): number {
 }
 
 function formatMetaTime(iso: string): string {
-  const d = new Date(iso)
+  const d = parseApiDate(iso)
   if (Number.isNaN(d.getTime())) return ''
   const now = new Date()
   const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
@@ -99,7 +121,7 @@ function formatMetaTime(iso: string): string {
 }
 
 function formatCreated(iso: string): string {
-  const d = new Date(iso)
+  const d = parseApiDate(iso)
   if (Number.isNaN(d.getTime())) return ''
   return `${d.getMonth() + 1}月${d.getDate()}日 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
 }
@@ -321,6 +343,25 @@ function onMobileBack() {
         <span class="dot" :class="{ off: workspace.saveStatus !== 'saved' }" />
         {{ statusText }}
       </div>
+      <template v-if="showDesktopEditActions">
+        <button
+          type="button"
+          class="icon-btn desktop-edit"
+          title="撤销"
+          @click="onEditorAction('undo')"
+        >
+          <UiIcon name="undo" />
+        </button>
+        <button
+          type="button"
+          class="icon-btn desktop-edit"
+          title="重做"
+          @click="onEditorAction('redo')"
+        >
+          <UiIcon name="redo" />
+        </button>
+        <ShortcutHelp class="desktop-edit" />
+      </template>
       <button
         v-if="workspace.currentNote && !workspace.inTrash"
         type="button"
@@ -432,6 +473,12 @@ function onMobileBack() {
       </div>
       <HistoryPanel />
     </div>
+
+    <MobileEditorToolbar
+      v-if="showMobileToolbar"
+      :disabled="editorReadonly"
+      @action="onEditorAction"
+    />
   </main>
 </template>
 
@@ -644,10 +691,18 @@ function onMobileBack() {
     display: none;
   }
 
+  .desktop-edit {
+    display: none;
+  }
+
   .doc {
     max-width: none;
-    padding: 22px 20px 80px;
+    padding: 22px 20px calc(80px + var(--yn-mobile-toolbar-h, 48px));
     font-size: 16px;
+  }
+
+  .ed-scroll {
+    padding-bottom: var(--yn-mobile-toolbar-h, 48px);
   }
 
   .doc-title {

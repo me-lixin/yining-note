@@ -1,5 +1,6 @@
 import { Crepe } from '@milkdown/crepe'
 import { editorViewCtx, remarkStringifyOptionsCtx } from '@milkdown/kit/core'
+import type { Ctx } from '@milkdown/kit/ctx'
 import { uploadConfig } from '@milkdown/kit/plugin/upload'
 import type { Node as PmNode, Schema, Slice } from '@milkdown/kit/prose/model'
 import type { EditorView } from '@milkdown/kit/prose/view'
@@ -9,6 +10,12 @@ import { $prose, replaceAll } from '@milkdown/kit/utils'
 import { crepeZhFeatureConfigs, type MilkdownUpload } from './crepeZh'
 import { bindImageToolbar, createImageChromePlugin } from './imageToolbar'
 import { bindSlashMenuTabs } from './slashMenuTabs'
+import {
+  isActionActive,
+  runEditorAction,
+  type EditorActionId,
+} from './editorActions'
+import { createAppShortcutPlugin, remappedInlineCodeKeymap } from './shortcuts'
 import '@milkdown/crepe/theme/common/style.css'
 import '@milkdown/crepe/theme/frame.css'
 
@@ -19,6 +26,9 @@ export interface MilkdownEditor {
   setMarkdown: (markdown: string) => void
   setReadonly: (value: boolean) => void
   onUserEdit: (callback: () => void) => void
+  runAction: (id: EditorActionId) => Promise<void>
+  isActionActive: (id: EditorActionId) => boolean
+  focus: () => void
   destroy: () => void
 }
 
@@ -125,14 +135,25 @@ export async function createMilkdown(options: {
   root: HTMLElement
   upload: MilkdownUpload
   defaultValue?: string
+  /** Narrow / mobile: no slash menu, no bubble toolbar. */
+  compactChrome?: boolean
 }): Promise<MilkdownEditor> {
-  const { root, upload, defaultValue = '' } = options
+  const { root, upload, defaultValue = '', compactChrome = false } = options
   const listeners: Array<() => void> = []
   let loading = false
   let unbindTabs: (() => void) | null = null
   let unbindImgBar: (() => void) | null = null
   let syncImgSelection: (() => void) | null = null
   let viewRef: EditorView | null = null
+  let latestCtx: Ctx | null = null
+
+  const featureConfigs = crepeZhFeatureConfigs(upload)
+  if (compactChrome) {
+    featureConfigs[Crepe.Feature.Placeholder] = {
+      text: '输入正文，使用底部工具栏插入内容…',
+      mode: 'block',
+    }
+  }
 
   const crepe = new Crepe({
     root,
@@ -140,8 +161,10 @@ export async function createMilkdown(options: {
     features: {
       [Crepe.Feature.Latex]: false,
       [Crepe.Feature.ImageBlock]: true,
+      [Crepe.Feature.Toolbar]: !compactChrome,
+      [Crepe.Feature.BlockEdit]: !compactChrome,
     },
-    featureConfigs: crepeZhFeatureConfigs(upload),
+    featureConfigs,
   })
 
   const userEdit = $prose(
@@ -171,13 +194,17 @@ export async function createMilkdown(options: {
     ),
   )
   const tableImageDrop = $prose(() => createTableImageDropPlugin())
+  const appShortcuts = createAppShortcutPlugin(() => upload)
 
   let pendingBox: HTMLElement | null = null
   crepe.editor
     .use(userEdit)
     .use(imageChrome)
     .use(tableImageDrop)
+    .use(appShortcuts)
+    .config(remappedInlineCodeKeymap())
     .config((ctx) => {
+    latestCtx = ctx
     ctx.update(remarkStringifyOptionsCtx, (prev) => ({
       ...prev,
       bullet: '-' as const,
@@ -233,16 +260,28 @@ export async function createMilkdown(options: {
     })
 
   await crepe.create()
-  unbindTabs = bindSlashMenuTabs(root)
+  if (!compactChrome) {
+    unbindTabs = bindSlashMenuTabs(root)
+  }
   const imgBar = bindImageToolbar(root, () => viewRef)
   unbindImgBar = imgBar.destroy
   syncImgSelection = imgBar.syncSelection
+
+  const withCtx = <T>(fn: (ctx: Ctx) => T): T | undefined => {
+    let result: T | undefined
+    crepe.editor.action((ctx) => {
+      latestCtx = ctx
+      result = fn(ctx)
+    })
+    return result
+  }
 
   const api: MilkdownEditor = {
     setMarkdown(markdown) {
       loading = true
       try {
         crepe.editor.action((ctx) => {
+          latestCtx = ctx
           replaceAll(markdown, true)(ctx)
           const view = ctx.get(editorViewCtx)
           viewRef = view
@@ -259,6 +298,22 @@ export async function createMilkdown(options: {
     setReadonly(value) {
       crepe.setReadonly(value)
     },
+    async runAction(id) {
+      let pending: Promise<void> = Promise.resolve()
+      crepe.editor.action((ctx) => {
+        latestCtx = ctx
+        pending = runEditorAction(ctx, id, upload)
+      })
+      await pending
+    },
+    isActionActive(id) {
+      return withCtx((ctx) => isActionActive(ctx, id)) ?? false
+    },
+    focus() {
+      withCtx((ctx) => {
+        ctx.get(editorViewCtx).focus()
+      })
+    },
     destroy() {
       unbindTabs?.()
       unbindTabs = null
@@ -266,6 +321,7 @@ export async function createMilkdown(options: {
       unbindImgBar = null
       syncImgSelection = null
       viewRef = null
+      latestCtx = null
       void crepe.destroy()
     },
   }

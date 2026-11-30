@@ -4,6 +4,7 @@ import * as versionsApi from '@/api/versions'
 import type { NoteVersion, NoteVersionSummary } from '@/api/versions'
 import { useWorkspaceStore } from '@/stores/workspace'
 import { showToast } from '@/lib/toast'
+import { parseApiDate } from '@/lib/datetime'
 
 type ShellFocus = {
   enterFocus: () => { side: boolean; list: boolean }
@@ -19,7 +20,7 @@ let prevRails: { side: boolean; list: boolean } | null = null
 type DayGroup = { label: string; items: NoteVersionSummary[] }
 
 function dayLabel(iso: string): string {
-  const d = new Date(iso)
+  const d = parseApiDate(iso)
   if (Number.isNaN(d.getTime())) return ''
   const now = new Date()
   const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
@@ -31,7 +32,7 @@ function dayLabel(iso: string): string {
 }
 
 function formatTime(iso: string): string {
-  const d = new Date(iso)
+  const d = parseApiDate(iso)
   if (Number.isNaN(d.getTime())) return ''
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
 }

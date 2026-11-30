@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session as DbSession
 from app.db import get_db
 from app.deps import error_response, get_current_user
 from app.models import Note, User
+from app.timeutil import to_utc_iso
 
 router = APIRouter(tags=["share"])
 
@@ -108,5 +109,5 @@ def read_public_share(
     return PublicShareOut(
         title=note.title,
         content=note.content,
-        updated_at=note.updated_at.isoformat() if note.updated_at else "",
+        updated_at=to_utc_iso(note.updated_at) if note.updated_at else "",
     )

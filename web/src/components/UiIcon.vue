@@ -21,6 +21,9 @@ defineProps<{
     | 'share'
     | 'pencil'
     | 'logout'
+    | 'undo'
+    | 'redo'
+    | 'keyboard'
 }>()
 </script>
 

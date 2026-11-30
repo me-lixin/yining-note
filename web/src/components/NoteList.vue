@@ -4,6 +4,7 @@ import { useWorkspaceStore } from '@/stores/workspace'
 import type { NoteListItem } from '@/api/notes'
 import type { TrashListItem } from '@/api/trash'
 import { showToast } from '@/lib/toast'
+import { parseApiDate } from '@/lib/datetime'
 import FolderMovePicker from './FolderMovePicker.vue'
 import SharePanel from './SharePanel.vue'
 import UiIcon from './UiIcon.vue'
@@ -83,7 +84,7 @@ function displayTitle(note: NoteListItem): string {
 }
 
 function formatUpdated(iso: string): string {
-  const d = new Date(iso)
+  const d = parseApiDate(iso)
   if (Number.isNaN(d.getTime())) return ''
   const now = new Date()
   const sameDay =
@@ -97,7 +98,7 @@ function formatUpdated(iso: string): string {
 }
 
 function daysLeft(deletedAt: string): { text: string; soon: boolean } {
-  const deleted = new Date(deletedAt).getTime()
+  const deleted = parseApiDate(deletedAt).getTime()
   const expire = deleted + 30 * 24 * 60 * 60 * 1000
   const left = Math.max(0, Math.ceil((expire - Date.now()) / (24 * 60 * 60 * 1000)))
   return { text: `剩余 ${left} 天`, soon: left <= 3 }

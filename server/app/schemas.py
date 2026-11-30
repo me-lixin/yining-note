@@ -1,6 +1,15 @@
 from datetime import datetime
+from typing import Annotated
 
-from pydantic import BaseModel
+from pydantic import BaseModel, PlainSerializer
+
+from app.timeutil import to_utc_iso
+
+# SQLite stores naive UTC; serialize with Z so clients convert to local correctly.
+UtcDateTime = Annotated[
+    datetime,
+    PlainSerializer(to_utc_iso, return_type=str, when_used="json"),
+]
 
 
 class LoginRequest(BaseModel):
@@ -36,8 +45,8 @@ class FolderOut(BaseModel):
     parent_id: str | None
     name: str
     note_count: int
-    created_at: datetime
-    updated_at: datetime
+    created_at: UtcDateTime
+    updated_at: UtcDateTime
 
     model_config = {"from_attributes": True}
 
@@ -63,8 +72,8 @@ class NoteOut(BaseModel):
     content: str
     excerpt: str
     version: int
-    created_at: datetime
-    updated_at: datetime
+    created_at: UtcDateTime
+    updated_at: UtcDateTime
 
     model_config = {"from_attributes": True}
 
@@ -75,8 +84,8 @@ class NoteListItem(BaseModel):
     title: str
     excerpt: str
     version: int
-    created_at: datetime
-    updated_at: datetime
+    created_at: UtcDateTime
+    updated_at: UtcDateTime
 
     model_config = {"from_attributes": True}
 
@@ -88,9 +97,9 @@ class TrashNoteOut(BaseModel):
     content: str
     excerpt: str
     version: int
-    created_at: datetime
-    updated_at: datetime
-    deleted_at: datetime
+    created_at: UtcDateTime
+    updated_at: UtcDateTime
+    deleted_at: UtcDateTime
 
     model_config = {"from_attributes": True}
 
@@ -98,7 +107,7 @@ class TrashNoteOut(BaseModel):
 class NoteVersionSummary(BaseModel):
     id: str
     title: str
-    created_at: datetime
+    created_at: UtcDateTime
 
     model_config = {"from_attributes": True}
 
@@ -108,6 +117,6 @@ class NoteVersionOut(BaseModel):
     note_id: str
     title: str
     content: str
-    created_at: datetime
+    created_at: UtcDateTime
 
     model_config = {"from_attributes": True}
