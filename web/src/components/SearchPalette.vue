@@ -86,7 +86,13 @@ async function pick(note: NoteListItem) {
 }
 
 function onKey(e: KeyboardEvent) {
-  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+  // Only bare Mod+K — leave Mod+Shift+K for editor「链接」
+  if (
+    (e.metaKey || e.ctrlKey) &&
+    !e.shiftKey &&
+    !e.altKey &&
+    e.key.toLowerCase() === 'k'
+  ) {
     e.preventDefault()
     open.value = !open.value
     return

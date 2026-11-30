@@ -28,7 +28,7 @@ export const SHORTCUT_ROWS: ShortcutRow[] = [
   { action: 'italic', label: '斜体', keys: 'Mod+I' },
   { action: 'strike', label: '删除线', keys: 'Mod+Alt+X' },
   { action: 'inlineCode', label: '行内代码', keys: 'Mod+Shift+E' },
-  { action: 'link', label: '链接', keys: 'Mod+K' },
+  { action: 'link', label: '链接', keys: 'Mod+Shift+K' },
   { action: 'paragraph', label: '正文', keys: 'Mod+Alt+0' },
   { action: 'h1', label: '一级标题', keys: 'Mod+Alt+1' },
   { action: 'h2', label: '二级标题', keys: 'Mod+Alt+2' },
@@ -80,7 +80,7 @@ function matchChord(e: KeyboardEvent, chord: string): boolean {
 
 const EXTRA: Array<{ chord: string; action: EditorActionId }> = [
   { chord: 'Mod-e', action: 'selectParagraph' },
-  { chord: 'Mod-k', action: 'link' },
+  { chord: 'Mod-Shift-k', action: 'link' },
   { chord: 'Mod-Shift-9', action: 'task' },
   { chord: 'Mod-Shift-h', action: 'hr' },
   { chord: 'Mod-Shift-i', action: 'image' },

@@ -41,6 +41,17 @@
   outline: none;
 }
 
+/* 正文超链接用标准蓝，不跟主题 accent（纸墨朱红等） */
+.note-editor .milkdown .ProseMirror a {
+  color: #2563eb !important;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.note-editor .milkdown .ProseMirror a:hover {
+  color: #1d4ed8 !important;
+}
+
 .note-editor .milkdown .milkdown-code-block.selected {
   outline: 1.5px solid var(--accent);
   outline-offset: 0;
@@ -130,15 +141,17 @@
 }
 
 .milkdown-slash-menu.yn-slash-icons {
-  min-width: 248px !important;
-  max-width: 264px !important;
+  /* 4 列 × 12 项 = 3 整行，避免末行空缺显得「少了」 */
+  min-width: 196px !important;
+  max-width: 196px !important;
   padding: 8px !important;
 }
 
 .milkdown-slash-menu.yn-slash-icons .menu-groups {
-  display: flex !important;
-  flex-wrap: wrap !important;
-  gap: 2px !important;
+  display: grid !important;
+  grid-template-columns: repeat(4, 40px) !important;
+  justify-content: start !important;
+  gap: 4px !important;
   padding: 0 !important;
   max-height: none !important;
   overflow: visible !important;
@@ -178,11 +191,16 @@
 }
 
 .milkdown-slash-menu.yn-slash-icons .menu-group li svg {
-  width: 20px !important;
-  height: 20px !important;
+  width: 22px !important;
+  height: 22px !important;
   color: var(--text-2);
   fill: currentColor;
   /* Don't force-fill stroke icons into solid blobs */
+  stroke: none;
+}
+
+.milkdown-slash-menu.yn-slash-icons .menu-group li svg text {
+  fill: currentColor;
   stroke: none;
 }
 

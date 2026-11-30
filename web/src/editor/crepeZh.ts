@@ -15,22 +15,25 @@ type CrepeFeatures = NonNullable<ConstructorParameters<typeof Crepe>[0]['feature
 export type MilkdownUpload = (file: File) => Promise<string>
 
 /**
- * 见图知意：只用 fill + evenodd 镂空（stroke 会被菜单 CSS 填成实心块）。
+ * 见图知意：小尺寸下用清晰几何/字标，避免复杂字型 path 糊成「HK」之类。
+ * 只用 fill（stroke 会被菜单 CSS 填成实心块）。
  */
+function labelIcon(text: string, size = 11): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><text x="12" y="16.5" text-anchor="middle" font-size="${size}" font-weight="700" font-family="ui-sans-serif,system-ui,-apple-system,sans-serif" fill="currentColor">${text}</text></svg>`
+}
+
 const icon = {
-  text: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h14v2.2H13.2V20h-2.4V6.2H5V4z"/></svg>`,
-  h1: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5h2.4v5.2H10V5h2.4v14H10v-6.4H5.4V19H3V5zm13.2 0h2.2v5.6h.2L21 5h2.5l-3.2 6.2L23.8 19h-2.6l-2.4-5.4h-.2V19h-2.4V5z"/></svg>`,
-  h2: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5h2.4v5.2H10V5h2.4v14H10v-6.4H5.4V19H3V5zm12.6 0H22v2.2h-4v2.4h2.4c1.7 0 2.8 1 2.8 2.7V19h-7.2v-2.2h4.8v-2.8h-2.6c-1.8 0-2.8-1.1-2.8-2.9V5z"/></svg>`,
-  h3: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5h2.4v5.2H10V5h2.4v14H10v-6.4H5.4V19H3V5zm12.8 0h6.2v2.2h-3.8v2.2h2.4c1.5 0 2.5.9 2.5 2.3 0 .8-.4 1.5-1 1.8 1.1.4 1.7 1.4 1.7 2.6 0 1.9-1.5 3.3-3.8 3.3H15.8v-2.2h3.5c1 0 1.6-.6 1.6-1.4s-.6-1.4-1.6-1.4h-2.2v-2.2h2c.9 0 1.4-.5 1.4-1.2s-.5-1.2-1.4-1.2h-2.5V5z"/></svg>`,
-  quote: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6.8 17.2c.6 0 1.1-.3 1.4-.9l1.7-3.4c.2-.3.3-.7.3-1.1V7.5c0-.7-.5-1.2-1.2-1.2H4.7c-.7 0-1.2.5-1.2 1.2v4.2c0 .7.5 1.2 1.2 1.2h2.2L5.7 15.5c-.5 1 .2 1.7 1.1 1.7zm10.2 0c.6 0 1.1-.3 1.4-.9l1.7-3.4c.2-.3.3-.7.3-1.1V7.5c0-.7-.5-1.2-1.2-1.2h-4.3c-.7 0-1.2.5-1.2 1.2v4.2c0 .7.5 1.2 1.2 1.2h2.2l-1.2 2.6c-.5 1 .2 1.7 1.1 1.7z"/></svg>`,
-  divider: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3 11h18v2H3v-2z"/><path d="M7 7h2v10H7V7zm8 0h2v10h-2V7z" opacity=".35"/></svg>`,
-  bullet: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="7" r="1.7"/><circle cx="6" cy="12" r="1.7"/><circle cx="6" cy="17" r="1.7"/><rect x="10" y="6" width="11" height="2" rx="1"/><rect x="10" y="11" width="11" height="2" rx="1"/><rect x="10" y="16" width="11" height="2" rx="1"/></svg>`,
-  ordered: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M5 4.8h1.4V9H5V4.8zM4.2 10.6h3v1.6H6l1.5 2.2v.2H4.3v-1.5h1.4L4.2 11v-.4zm1.2 5.2H6.8V20H5.4v-4.2z"/><rect x="11" y="5.5" width="10" height="2" rx="1"/><rect x="11" y="11" width="10" height="2" rx="1"/><rect x="11" y="16.5" width="10" height="2" rx="1"/></svg>`,
-  task: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M4 4h7v7H4V4zm1.5 1.5v4h4v-4h-4zm1.1 2.1l1.1 1.1 2.2-2.2.9.9-3.1 3.1-2-.9.9-2zM13.5 6H21v2h-7.5V6zM4 13h7v7H4v-7zm1.5 1.5v4h4v-4h-4zM13.5 15.5H21v2h-7.5v-2z"/></svg>`,
-  // 相框 + 山 + 太阳 —— 镂空外框，绝不是实心块
-  image: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5zm2 0v14h14V5H5z"/><circle cx="9" cy="9" r="1.8"/><path d="M5 17.5 9.2 12l3 3 3.3-3.8L19 17.5H5z"/></svg>`,
+  text: labelIcon('正'),
+  h1: labelIcon('H1', 12),
+  h2: labelIcon('H2', 12),
+  h3: labelIcon('H3', 12),
+  quote: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M7 8.5C7 6.6 8.6 5 10.5 5h.3v2.2h-.3c-1 0-1.7.8-1.7 1.7V11H12v8H5v-5.5C5 10.4 5.9 8.5 7 8.5zm9 0C16 6.6 17.6 5 19.5 5h.3v2.2h-.3c-1 0-1.7.8-1.7 1.7V11H21v8h-7v-5.5c0-3.1.9-5 2-5z"/></svg>`,
+  divider: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="11" width="18" height="2" rx="1"/></svg>`,
+  bullet: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="7" r="1.6"/><circle cx="6" cy="12" r="1.6"/><circle cx="6" cy="17" r="1.6"/><rect x="10" y="6.1" width="11" height="1.8" rx="0.9"/><rect x="10" y="11.1" width="11" height="1.8" rx="0.9"/><rect x="10" y="16.1" width="11" height="1.8" rx="0.9"/></svg>`,
+  ordered: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M5.2 5.2h1.6V9H5.2V5.2zm-.6 5.6h2.8v1.5H6.2l1.3 2v.2H5v-1.4h1.2L5 11.1v-.3zm1 5h1.4V19H5.6v-3.2z"/><rect x="11" y="5.6" width="10" height="1.8" rx="0.9"/><rect x="11" y="11.1" width="10" height="1.8" rx="0.9"/><rect x="11" y="16.6" width="10" height="1.8" rx="0.9"/></svg>`,
+  task: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M4 4h7v7H4V4zm1.6 1.6v3.8h3.8V5.6H5.6zm1 2 1 1 2.1-2.1.9.9-3 3-1.9-1.9.9-.9zM13.5 6.2H21v1.8h-7.5V6.2zM4 13h7v7H4v-7zm1.6 1.6v3.8h3.8v-3.8H5.6zM13.5 15.6H21v1.8h-7.5v-1.8z"/></svg>`,
+  image: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5zm2 0v14h14V5H5z"/><circle cx="9" cy="9" r="1.7"/><path d="M5 17.2 9.1 12l2.9 2.9 3.2-3.7L19 17.2H5z"/></svg>`,
   code: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8.2 6.5 2.8 12l5.4 5.5 1.5-1.5L5.8 12l3.9-4zM15.8 6.5l-1.5 1.5L18.2 12l-3.9 4 1.5 1.5L21.2 12z"/></svg>`,
-  // 表格九宫格线框
   table: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M3 4h18v16H3V4zm2 2v3h5V6H5zm7 0v3h7V6h-7zM5 11v3h5v-3H5zm7 0v3h7v-3h-7zM5 16v2h5v-2H5zm7 0v2h7v-2h-7z"/></svg>`,
 }
 
@@ -170,6 +173,7 @@ export function crepeZhFeatureConfigs(upload: MilkdownUpload): CrepeFeatures {
       boldLabel: '粗体',
       italicLabel: '斜体',
       strikethroughLabel: '删除线',
+      strikethroughIcon: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><text x="12" y="17" text-anchor="middle" font-size="14" font-weight="700" font-family="ui-sans-serif,system-ui,-apple-system,sans-serif" fill="currentColor">S</text><rect x="4" y="11" width="16" height="2" rx="1" fill="currentColor"/></svg>`,
       codeLabel: '行内代码',
       linkLabel: '链接',
       latexLabel: '公式',
