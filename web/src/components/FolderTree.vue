@@ -3,6 +3,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useWorkspaceStore } from '@/stores/workspace'
 import type { Folder } from '@/api/folders'
 import { FOLDER_NAME_MAX, clampFolderName, folderActionMessage } from '@/lib/folders'
+import { placeFixedMenu, refineFixedMenu } from '@/lib/placePop'
 import { showToast } from '@/lib/toast'
 import UiIcon from './UiIcon.vue'
 
@@ -94,18 +95,25 @@ function closeMenu() {
   movePanel.value = false
 }
 
+async function refineMenu(anchor: HTMLElement) {
+  await nextTick()
+  const menu = document.querySelector('.folder-menu') as HTMLElement | null
+  if (!menu || !menuFor.value) return
+  menuPos.value = refineFixedMenu(menuPos.value, menu, anchor)
+}
+
 function openMenu(folderId: string, e: MouseEvent) {
   e.stopPropagation()
   e.preventDefault()
   const btn = e.currentTarget as HTMLElement
-  const rect = btn.getBoundingClientRect()
-  menuPos.value = { top: rect.bottom + 4, left: Math.min(rect.left, window.innerWidth - 180) }
   if (menuFor.value === folderId) {
     closeMenu()
     return
   }
   movePanel.value = false
+  menuPos.value = placeFixedMenu(btn, { width: 180, estHeight: 180, align: 'left' })
   menuFor.value = folderId
+  void refineMenu(btn)
 }
 
 /** Level-1 folders eligible as move targets (exclude self + descendants). */
@@ -130,8 +138,13 @@ const moveTargets = computed(() => {
     .sort((a, b) => a.name.localeCompare(b.name, 'zh'))
 })
 
-function openMovePanel() {
+async function openMovePanel() {
   movePanel.value = true
+  await nextTick()
+  const menu = document.querySelector('.folder-menu') as HTMLElement | null
+  const btn = document.querySelector(`.tree-row.is-menu .row-more`) as HTMLElement | null
+  if (!menu || !btn) return
+  menuPos.value = refineFixedMenu(menuPos.value, menu, btn)
 }
 
 async function onMove(parentId: string | null) {
@@ -312,7 +325,10 @@ const showRootCreateDraft = computed(
               @blur="commitDraft"
             />
             <span v-else class="name" :title="row.folder.name">{{ row.folder.name }}</span>
-            <span v-if="!(draft?.kind === 'rename' && draft.id === row.folder.id)" class="count">
+            <span
+              v-if="row.folder.note_count > 0 && !(draft?.kind === 'rename' && draft.id === row.folder.id)"
+              class="count"
+            >
               {{ row.folder.note_count }}
             </span>
             <button

@@ -1,6 +1,6 @@
 import { editorViewCtx } from '@milkdown/kit/core'
 import type { Ctx } from '@milkdown/kit/ctx'
-import { Plugin, PluginKey } from '@milkdown/kit/prose/state'
+import { Plugin, PluginKey, TextSelection, type EditorState, type Transaction } from '@milkdown/kit/prose/state'
 import { $prose } from '@milkdown/kit/utils'
 import { inlineCodeKeymap } from '@milkdown/kit/preset/commonmark'
 import { selectCurrentParagraph, runEditorAction, type EditorActionId } from './editorActions'
@@ -110,6 +110,53 @@ export function createAppShortcutPlugin(getUpload: () => MilkdownUpload | undefi
             return true
           }
           return false
+        },
+      },
+    })
+  })
+}
+
+/**
+ * Backspace at the start of an empty leading block deletes that block
+ * (so an empty first line above an image/list does not get stuck).
+ */
+export function deleteEmptyLeadingBlock(
+  state: EditorState,
+  dispatch?: (tr: Transaction) => void,
+): boolean {
+  const { selection, doc } = state
+  if (!selection.empty) return false
+  if (doc.childCount < 2) return false
+
+  const first = doc.child(0)
+  if (!first.isTextblock) return false
+  if (first.textContent.trim().length > 0) return false
+
+  const $from = selection.$from
+  if ($from.index(0) !== 0) return false
+  // Only when caret is at the very start of that leading textblock.
+  if ($from.parent !== first || $from.parentOffset !== 0) return false
+
+  if (dispatch) {
+    const tr = state.tr.delete(0, first.nodeSize)
+    const sel = TextSelection.near(tr.doc.resolve(Math.min(1, tr.doc.content.size)), 1)
+    tr.setSelection(sel)
+    dispatch(tr.scrollIntoView())
+  }
+  return true
+}
+
+export function createLeadingEmptyBackspacePlugin() {
+  return $prose(() => {
+    return new Plugin({
+      key: new PluginKey('yn-leading-empty-backspace'),
+      props: {
+        handleKeyDown(view, event) {
+          if (!(event instanceof KeyboardEvent)) return false
+          if (event.key !== 'Backspace') return false
+          if (event.metaKey || event.ctrlKey || event.altKey) return false
+          if (view.composing) return false
+          return deleteEmptyLeadingBlock(view.state, view.dispatch.bind(view))
         },
       },
     })

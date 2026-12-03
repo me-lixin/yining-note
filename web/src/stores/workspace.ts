@@ -14,6 +14,46 @@ import type { NoteVersion } from '@/api/versions'
 
 export type Scope = NotesFolderScope | 'trash'
 
+const IMPORT_EXT = new Set([
+  'md',
+  'markdown',
+  'mdx',
+  'txt',
+  'text',
+  'csv',
+  'json',
+  'log',
+  'html',
+  'htm',
+  'xml',
+  'yaml',
+  'yml',
+  'toml',
+  'ini',
+  'conf',
+  'css',
+  'js',
+  'ts',
+  'py',
+  'rs',
+  'go',
+  'java',
+  'c',
+  'cpp',
+  'h',
+  'sh',
+])
+
+function titleFromImportName(name: string): string {
+  const base = name.replace(/^.*[\\/]/, '').replace(/\.[^.]+$/, '').trim()
+  return base || '无标题'
+}
+
+function isImportableTextFile(file: File): boolean {
+  const ext = file.name.split('.').pop()?.toLowerCase() ?? ''
+  return IMPORT_EXT.has(ext)
+}
+
 export const useWorkspaceStore = defineStore('workspace', () => {
   const folders = ref<Folder[]>([])
   const notes = ref<NoteListItem[]>([])
@@ -395,6 +435,38 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     return note
   }
 
+  /** Create one note per text file in the current folder; does not open them. */
+  async function importTextFiles(files: File[]): Promise<{ ok: number; fail: number }> {
+    if (inTrash.value) return { ok: 0, fail: files.length }
+    const candidates = files.filter(isImportableTextFile)
+    const skipped = files.length - candidates.length
+    if (!candidates.length) return { ok: 0, fail: files.length || 1 }
+    await flushOrAlert()
+    const folderId = createFolderId.value
+    let ok = 0
+    let fail = skipped
+    for (const file of candidates) {
+      try {
+        const raw = await file.text()
+        const content = raw.replace(/^\uFEFF/, '')
+        const title = titleFromImportName(file.name)
+        const note = await notesApi.createNote(folderId)
+        await notesApi.updateNote(note.id, {
+          title,
+          content,
+          base_version: note.version,
+        })
+        ok += 1
+      } catch {
+        fail += 1
+      }
+    }
+    await loadNotes()
+    await loadFolders()
+    await refreshCounts()
+    return { ok, fail }
+  }
+
   function clearCurrentNote() {
     currentNote.value = null
     historyOpen.value = false
@@ -544,6 +616,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     moveFolder,
     scopeForNoteFolder,
     createNote,
+    importTextFiles,
     clearCurrentNote,
     moveCurrentToTrash,
     moveCurrentToFolder,

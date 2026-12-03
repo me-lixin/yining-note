@@ -15,7 +15,11 @@ import {
   runEditorAction,
   type EditorActionId,
 } from './editorActions'
-import { createAppShortcutPlugin, remappedInlineCodeKeymap } from './shortcuts'
+import {
+  createAppShortcutPlugin,
+  createLeadingEmptyBackspacePlugin,
+  remappedInlineCodeKeymap,
+} from './shortcuts'
 import '@milkdown/crepe/theme/common/style.css'
 import '@milkdown/crepe/theme/frame.css'
 
@@ -195,12 +199,14 @@ export async function createMilkdown(options: {
   )
   const tableImageDrop = $prose(() => createTableImageDropPlugin())
   const appShortcuts = createAppShortcutPlugin(() => upload)
+  const leadingEmptyBackspace = createLeadingEmptyBackspacePlugin()
 
   let pendingBox: HTMLElement | null = null
   crepe.editor
     .use(userEdit)
     .use(imageChrome)
     .use(tableImageDrop)
+    .use(leadingEmptyBackspace)
     .use(appShortcuts)
     .config(remappedInlineCodeKeymap())
     .config((ctx) => {

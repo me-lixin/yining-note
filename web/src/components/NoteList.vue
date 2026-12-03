@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useWorkspaceStore } from '@/stores/workspace'
 import type { NoteListItem } from '@/api/notes'
 import type { TrashListItem } from '@/api/trash'
 import { showToast } from '@/lib/toast'
 import { parseApiDate } from '@/lib/datetime'
+import { placeFixedMenu, refineFixedMenu } from '@/lib/placePop'
 import FolderMovePicker from './FolderMovePicker.vue'
 import SharePanel from './SharePanel.vue'
 import UiIcon from './UiIcon.vue'
@@ -67,12 +68,18 @@ function onDocPointer(e: PointerEvent) {
 onMounted(() => document.addEventListener('pointerdown', onDocPointer))
 onUnmounted(() => document.removeEventListener('pointerdown', onDocPointer))
 
-function placePop(el: HTMLElement, preferBelow = true) {
-  const rect = el.getBoundingClientRect()
-  const width = 220
-  const left = Math.min(Math.max(8, rect.right - width), window.innerWidth - width - 8)
-  const top = preferBelow ? rect.bottom + 4 : rect.top
-  return { top, left }
+function placePop(el: HTMLElement, estHeight = 160) {
+  return placeFixedMenu(el, { width: 220, estHeight, align: 'right' })
+}
+
+async function refinePop(anchor: HTMLElement) {
+  await nextTick()
+  const menu = document.querySelector('.note-pop') as HTMLElement | null
+  const cur = pop.value
+  if (!menu || !cur) return
+  const next = refineFixedMenu({ top: cur.top, left: cur.left }, menu, anchor)
+  if (next.top === cur.top && next.left === cur.left) return
+  pop.value = { ...cur, ...next }
 }
 
 function displayTitle(note: NoteListItem): string {
@@ -173,8 +180,10 @@ function openBatchMove(e: MouseEvent) {
     closePop()
     return
   }
-  const { top, left } = placePop(e.currentTarget as HTMLElement)
+  const anchor = e.currentTarget as HTMLElement
+  const { top, left } = placePop(anchor, 280)
   pop.value = { kind: 'batch-move', top, left }
+  void refinePop(anchor)
 }
 
 function openRowMenu(noteId: string, e: MouseEvent) {
@@ -184,20 +193,26 @@ function openRowMenu(noteId: string, e: MouseEvent) {
     closePop()
     return
   }
-  const { top, left } = placePop(e.currentTarget as HTMLElement)
+  const anchor = e.currentTarget as HTMLElement
+  const { top, left } = placePop(anchor, 160)
   pop.value = { kind: 'row', noteId, top, left }
+  void refinePop(anchor)
 }
 
 function openRowMove(noteId: string, e: MouseEvent) {
   e.stopPropagation()
-  const { top, left } = placePop(e.currentTarget as HTMLElement)
+  const anchor = e.currentTarget as HTMLElement
+  const { top, left } = placePop(anchor, 280)
   pop.value = { kind: 'row-move', noteId, top, left }
+  void refinePop(anchor)
 }
 
 function openRowShare(noteId: string, e: MouseEvent) {
   e.stopPropagation()
-  const { top, left } = placePop(e.currentTarget as HTMLElement)
+  const anchor = e.currentTarget as HTMLElement
+  const { top, left } = placePop(anchor, 320)
   pop.value = { kind: 'row-share', noteId, top, left }
+  void refinePop(anchor)
 }
 
 async function onBatchTrash() {

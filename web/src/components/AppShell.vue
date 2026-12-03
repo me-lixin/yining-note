@@ -108,6 +108,43 @@ function onExport() {
   window.location.href = '/api/export'
 }
 
+const IMPORT_ACCEPT =
+  '.md,.markdown,.mdx,.txt,.text,.csv,.json,.log,.html,.htm,.xml,.yaml,.yml,.toml,.ini,.conf,.css,.js,.ts,.py,.rs,.go,.java,.c,.cpp,.h,.sh'
+
+const importInput = ref<HTMLInputElement | null>(null)
+const importing = ref(false)
+
+function onImportClick() {
+  userMenuOpen.value = false
+  if (workspace.inTrash) {
+    showToast({ title: '无法导入', message: '请先离开回收站' })
+    return
+  }
+  importInput.value?.click()
+}
+
+async function onImportFiles(e: Event) {
+  const input = e.target as HTMLInputElement
+  const list = input.files ? Array.from(input.files) : []
+  input.value = ''
+  if (!list.length || importing.value) return
+  importing.value = true
+  try {
+    const { ok, fail } = await workspace.importTextFiles(list)
+    if (ok && !fail) {
+      showToast({ title: '导入完成', message: `成功导入 ${ok} 篇笔记` })
+    } else if (ok && fail) {
+      showToast({ title: '部分成功', message: `成功 ${ok}，失败 ${fail}` })
+    } else {
+      showToast({ title: '导入失败', message: fail ? `共 ${fail} 个文件失败` : '没有可导入的文件' })
+    }
+  } catch (err) {
+    showToast({ title: '导入失败', message: err instanceof Error ? err.message : '导入失败' })
+  } finally {
+    importing.value = false
+  }
+}
+
 async function onLogout() {
   userMenuOpen.value = false
   await auth.logout()
@@ -222,6 +259,10 @@ async function onLogout() {
                 {{ s.label }}
               </button>
               <div class="pop-sep" />
+              <button type="button" class="pop-item" :disabled="importing" @click="onImportClick">
+                <UiIcon name="file" />
+                导入笔记
+              </button>
               <button type="button" class="pop-item" @click="onExport">
                 <UiIcon name="file" />
                 导出全部笔记
@@ -231,6 +272,14 @@ async function onLogout() {
                 退出登录
               </button>
             </div>
+            <input
+              ref="importInput"
+              class="import-input"
+              type="file"
+              multiple
+              :accept="IMPORT_ACCEPT"
+              @change="onImportFiles"
+            />
           </div>
         </div>
       </div>
@@ -345,6 +394,9 @@ async function onLogout() {
   position: relative;
 }
 
+.import-input {
+  display: none;
+}
 .user-wrap {
   position: relative;
 }
